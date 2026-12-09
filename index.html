@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daybreak</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EAF2EF; --bg2:#F7F3E8; --card:#FFFFFFcc; --ink:#1D3B3A; --muted:#58706E;
+  --accent:#2F8F83; --accent-ink:#FFFFFF; --line:#1D3B3A22; --sun:#F4B860; --glow:#F4B86066; --shade:#EAF2EF;
+}
+[data-theme="dark"]{
+  --bg:#0F1A2B; --bg2:#1A2340; --card:#17233Acc; --ink:#E8EEF5; --muted:#9DB0C4;
+  --accent:#6FD3C0; --accent-ink:#0F1A2B; --line:#E8EEF533; --sun:#E9E4C8; --glow:#E9E4C833; --shade:#0F1A2B;
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:Figtree,system-ui,sans-serif;color:var(--ink);background:linear-gradient(160deg,var(--bg) 40%,var(--bg2));
+  transition:background .6s,color .4s;display:flex;flex-direction:column;min-height:100vh}
+.top{display:flex;justify-content:space-between;align-items:center;padding:20px clamp(20px,5vw,56px)}
+.brand{font-family:Fraunces,serif;font-weight:700;font-size:1.5rem;letter-spacing:.2px}
+.toggle{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;
+  display:grid;place-items:center;font-size:1.2rem;transition:transform .3s}
+.toggle:hover{transform:rotate(20deg)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+main{flex:1;display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(24px,6vw,80px);align-items:center;
+  padding:10px clamp(20px,5vw,56px) 40px;max-width:1200px;width:100%;margin:0 auto}
+.hero{position:relative}
+.orb{position:absolute;right:8%;top:-60px;width:min(260px,40vw);aspect-ratio:1;border-radius:50%;background:var(--sun);
+  box-shadow:0 0 90px 30px var(--glow);overflow:hidden;z-index:0;animation:rise 1.4s ease-out both;transition:background .6s,box-shadow .6s}
+.orb::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--shade);transform:translate(100%,-30%);transition:transform .8s ease,background .6s}
+[data-theme="dark"] .orb::after{transform:translate(32%,-12%)}
+@keyframes rise{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}
+.hero>*:not(.orb){position:relative;z-index:1}
+h1{font-family:Fraunces,serif;font-weight:700;font-size:clamp(2.4rem,5.5vw,4rem);line-height:1.08;max-width:12ch;margin-top:110px}
+.lead{margin-top:18px;font-size:1.1rem;line-height:1.6;color:var(--muted);max-width:44ch}
+.spaces{list-style:none;margin-top:30px;display:grid;gap:14px;max-width:44ch}
+.spaces li{padding-left:16px;border-left:3px solid var(--accent);line-height:1.45}
+.spaces b{display:block;font-family:Fraunces,serif;font-size:1.05rem}
+.spaces span{color:var(--muted);font-size:.95rem}
+.auth{background:var(--card);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:26px;padding:28px;
+  box-shadow:0 24px 60px -30px #00000066}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--line);border-radius:14px;padding:4px;margin-bottom:22px}
+.tab{padding:11px;border:0;border-radius:11px;background:none;font:600 .98rem Figtree;color:var(--muted);cursor:pointer;transition:.25s}
+.tab[aria-selected="true"]{background:var(--bg);color:var(--ink);box-shadow:0 2px 8px #0002}
+form{display:grid;gap:16px}
+form[hidden]{display:none}
+h2{font-family:Fraunces,serif;font-size:1.5rem}
+label{display:grid;gap:6px;font-weight:500;font-size:.92rem}
+.field{position:relative}
+input{width:100%;padding:13px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);
+  font:1rem Figtree;transition:border-color .2s,box-shadow .2s}
+input:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 4px var(--glow)}
+.eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--muted);cursor:pointer;padding:6px 8px;font:500 .85rem Figtree}
+.btn{padding:14px;border:0;border-radius:14px;background:var(--accent);color:var(--accent-ink);font:600 1rem Figtree;cursor:pointer;
+  transition:transform .15s,filter .2s}
+.btn:hover{filter:brightness(1.07);transform:translateY(-1px)}
+.btn:active{transform:none}
+.msg{min-height:1.3em;font-size:.92rem;color:var(--muted)}
+.msg.err{color:#D2574B}
+.msg.ok{color:var(--accent)}
+@media(max-width:860px){
+  main{grid-template-columns:1fr}
+  h1{margin-top:80px}
+  .orb{right:0;top:-30px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">Daybreak</div>
+  <button class="toggle" id="theme" aria-label="Switch between light and dark mode">🌙</button>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="orb" aria-hidden="true"></div>
+    <h1>Begin each day on purpose.</h1>
+    <p class="lead">One quiet place to write, plan, and practice the habits that change how you see yourself.</p>
+    <ul class="spaces">
+      <li><b>Journal</b><span>Write freely and look back on your days.</span></li>
+      <li><b>Tasks</b><span>Daily and weekly checklists that reset for you.</span></li>
+      <li><b>Psycho-Cybernetics</b><span>Every chapter's exercises, one day at a time.</span></li>
+    </ul>
+  </section>
+
+  <section class="auth" aria-label="Sign up or log in">
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" id="t-signup" aria-selected="true">Sign up</button>
+      <button class="tab" role="tab" id="t-login" aria-selected="false">Log in</button>
+    </div>
+
+    <form id="signup" novalidate>
+      <h2>Create your account</h2>
+      <label>Email<input type="email" name="email" autocomplete="email" placeholder="you@example.com" required></label>
+      <label>Password
+        <span class="field"><input type="password" name="password" autocomplete="new-password" placeholder="At least 8 characters" required>
+        <button type="button" class="eye">Show</button></span>
+      </label>
+      <button class="btn" type="submit">Create account</button>
+      <p class="msg" aria-live="polite"></p>
+    </form>
+
+    <form id="login" hidden novalidate>
+      <h2>Welcome back</h2>
+      <label>Email<input type="email" name="email" autocomplete="email" placeholder="you@example.com" required></label>
+      <label>Password
+        <span class="field"><input type="password" name="password" autocomplete="current-password" placeholder="Your password" required>
+        <button type="button" class="eye">Show</button></span>
+      </label>
+      <button class="btn" type="submit">Log in</button>
+      <p class="msg" aria-live="polite"></p>
+    </form>
+  </section>
+</main>
+
+<script>
+// ---- Light / dark mode (remembers your choice) ----
+const root = document.documentElement, themeBtn = document.getElementById('theme');
+function setTheme(t){
+  root.dataset.theme = t;
+  themeBtn.textContent = t === 'dark' ? '☀️' : '🌙';
+  try { localStorage.setItem('theme', t); } catch(e){}
+}
+let saved = null;
+try { saved = localStorage.getItem('theme'); } catch(e){}
+setTheme(saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+themeBtn.onclick = () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
+
+// ---- Switch between Sign up and Log in ----
+const tabs = {signup: document.getElementById('t-signup'), login: document.getElementById('t-login')};
+function show(which){
+  for (const k in tabs){
+    tabs[k].setAttribute('aria-selected', k === which);
+    document.getElementById(k).hidden = k !== which;
+  }
+}
+tabs.signup.onclick = () => show('signup');
+tabs.login.onclick = () => show('login');
+
+// ---- Show / hide password ----
+document.querySelectorAll('.eye').forEach(b => b.onclick = () => {
+  const i = b.previousElementSibling, hidden = i.type === 'password';
+  i.type = hidden ? 'text' : 'password';
+  b.textContent = hidden ? 'Hide' : 'Show';
+});
+
+// ---- Form checks (Supabase gets connected in the next step) ----
+document.querySelectorAll('form').forEach(f => f.addEventListener('submit', e => {
+  e.preventDefault();
+  const msg = f.querySelector('.msg'), email = f.email.value.trim(), pw = f.password.value;
+  msg.className = 'msg err';
+  if (!/^\S+@\S+\.\S+$/.test(email)) return msg.textContent = 'Enter a valid email, like you@example.com.';
+  if (pw.length < 8) return msg.textContent = 'Use a password with at least 8 characters.';
+  msg.className = 'msg ok';
+  msg.textContent = 'Looks good. Next step: we connect this to Supabase.';
+}));
+</script>
+</body>
+</html>
