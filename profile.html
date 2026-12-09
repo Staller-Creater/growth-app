@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daybreak: Your profile</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EAF2EF;--bg2:#F7F3E8;--card:#FFFFFFcc;--ink:#1D3B3A;--muted:#58706E;--accent:#2F8F83;--accent-ink:#fff;--line:#1D3B3A22;--glow:#F4B86066}
+[data-theme="dark"]{--bg:#0F1A2B;--bg2:#1A2340;--card:#17233Acc;--ink:#E8EEF5;--muted:#9DB0C4;--accent:#6FD3C0;--accent-ink:#0F1A2B;--line:#E8EEF533;--glow:#E9E4C833}
+*{box-sizing:border-box;margin:0}
+body{font-family:Figtree,system-ui,sans-serif;color:var(--ink);background:linear-gradient(160deg,var(--bg) 40%,var(--bg2));min-height:100vh;transition:background .6s,color .4s}
+.top{display:flex;justify-content:space-between;align-items:center;padding:20px clamp(20px,5vw,56px)}
+.brand{font-family:Fraunces,serif;font-weight:700;font-size:1.5rem}
+.pill,.toggle{border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font:500 .92rem Figtree;border-radius:999px;text-decoration:none;display:inline-block}
+.pill{padding:11px 18px}
+.toggle{width:46px;height:46px;font-size:1.2rem}
+.right{display:flex;gap:10px;align-items:center}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+main{max-width:620px;margin:0 auto;padding:20px clamp(20px,5vw,40px) 70px;display:grid;gap:24px}
+h1{font-family:Fraunces,serif;font-size:clamp(2rem,4.5vw,2.8rem)}
+.card{background:var(--card);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:26px;padding:28px;display:grid;gap:18px}
+h2{font-family:Fraunces,serif;font-size:1.35rem}
+label{display:grid;gap:6px;font-weight:500;font-size:.92rem}
+input,textarea{width:100%;padding:13px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:1rem Figtree;resize:vertical}
+input:focus,textarea:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 4px var(--glow)}
+.at{position:relative}.at span{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted)}.at input{padding-left:32px}
+.hint{font-size:.85rem;color:var(--muted);font-weight:400}
+.avatar-row{display:flex;align-items:center;gap:20px}
+.avatar{width:96px;height:96px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font:700 2.4rem Fraunces,serif;overflow:hidden;flex:none}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.btn{padding:13px 20px;border:0;border-radius:14px;background:var(--accent);color:var(--accent-ink);font:600 1rem Figtree;cursor:pointer;transition:.2s}
+.btn:hover{filter:brightness(1.07)}.btn:disabled{opacity:.6}
+.btn.ghost{background:none;border:1.5px solid var(--line);color:var(--ink)}
+.msg{min-height:1.3em;font-size:.92rem;color:var(--muted)}.msg.err{color:#D2574B}.msg.ok{color:var(--accent)}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">Daybreak</div>
+  <div class="right">
+    <a class="pill" href="dashboard.html">Back to dashboard</a>
+    <button class="toggle" id="theme" aria-label="Switch between light and dark mode">🌙</button>
+  </div>
+</header>
+
+<main hidden id="app">
+  <h1>Your profile</h1>
+
+  <section class="card">
+    <div class="avatar-row">
+      <div class="avatar" id="avatar">?</div>
+      <div>
+        <button class="btn ghost" id="pick" type="button">Change picture</button>
+        <input type="file" id="file" accept="image/*" hidden>
+        <p class="msg" id="picMsg" aria-live="polite"></p>
+      </div>
+    </div>
+    <label>Name<input id="name" maxlength="40" placeholder="How should we call you?"></label>
+    <label>Username
+      <span class="at"><span>@</span><input id="username" maxlength="20" placeholder="yourname" autocapitalize="none"></span>
+      <span class="hint">3 to 20 characters: lowercase letters, numbers and underscore.</span>
+    </label>
+    <label>Bio<textarea id="bio" rows="3" maxlength="160" placeholder="A few words about you"></textarea>
+      <span class="hint" id="count">0 / 160</span></label>
+    <label>Email<input id="email" disabled></label>
+    <button class="btn" id="save">Save profile</button>
+    <p class="msg" id="saveMsg" aria-live="polite"></p>
+  </section>
+
+  <section class="card">
+    <h2>Change password</h2>
+    <label>New password<input type="password" id="pw1" autocomplete="new-password" placeholder="At least 8 characters"></label>
+    <label>Repeat new password<input type="password" id="pw2" autocomplete="new-password"></label>
+    <button class="btn" id="changePw">Update password</button>
+    <p class="msg" id="pwMsg" aria-live="polite"></p>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
+<script>
+const root = document.documentElement, themeBtn = document.getElementById('theme');
+function setTheme(t){ root.dataset.theme = t; themeBtn.textContent = t === 'dark' ? '☀️' : '🌙'; try{localStorage.setItem('theme',t)}catch(e){} }
+let saved = null; try{saved = localStorage.getItem('theme')}catch(e){}
+setTheme(saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+themeBtn.onclick = () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
+
+const db = supabase.createClient('https://opofvqqafllvhuuztcsr.supabase.co', 'sb_publishable_f4EjmlnEEOln6Wlt5fKuVw_Jk0Nac8j');
+const $ = id => document.getElementById(id);
+let user, avatarUrl = null;
+
+function say(el, text, kind){ el.className = 'msg ' + (kind || ''); el.textContent = text; }
+function drawAvatar(){
+  const a = $('avatar'); a.textContent = '';
+  if (avatarUrl) { const i = new Image(); i.alt = 'Your picture'; i.src = avatarUrl; a.appendChild(i); }
+  else a.textContent = (($('name').value || user.email)[0] || '?').toUpperCase();
+}
+
+(async () => {
+  const {data} = await db.auth.getSession();
+  if (!data.session) return location.replace('index.html');
+  user = data.session.user;
+  $('email').value = user.email;
+  const {data: p} = await db.from('profiles').select('*').eq('id', user.id).maybeSingle();
+  if (p) { $('name').value = p.display_name || ''; $('username').value = p.username || ''; $('bio').value = p.bio || ''; avatarUrl = p.avatar_url; }
+  $('count').textContent = $('bio').value.length + ' / 160';
+  drawAvatar();
+  $('app').hidden = false;
+})();
+
+$('bio').oninput = () => $('count').textContent = $('bio').value.length + ' / 160';
+
+async function saveProfile(){
+  const username = $('username').value.trim().toLowerCase() || null;
+  if (username && !/^[a-z0-9_]{3,20}$/.test(username)) throw {message: 'bad_username'};
+  const {error} = await db.from('profiles').upsert({
+    id: user.id, display_name: $('name').value.trim() || null, username,
+    bio: $('bio').value.trim() || null, avatar_url: avatarUrl, updated_at: new Date().toISOString()
+  });
+  if (error) throw error;
+}
+function explain(e){
+  if (e.message === 'bad_username' || e.code === '23514') return 'Username needs 3 to 20 lowercase letters, numbers or underscores.';
+  if (e.code === '23505') return 'That @username is already taken. Try another one.';
+  if (e.code === '42P01' || e.code === '42501') return 'The profile table is not set up yet. Run the SQL step in Supabase first.';
+  return e.message;
+}
+
+$('save').onclick = async () => {
+  $('save').disabled = true; say($('saveMsg'), 'Saving...');
+  try { await saveProfile(); say($('saveMsg'), 'Profile saved.', 'ok'); drawAvatar(); }
+  catch (e) { say($('saveMsg'), explain(e), 'err'); }
+  $('save').disabled = false;
+};
+
+// Picture: shrink to 256x256 square, upload, remember the link.
+$('pick').onclick = () => $('file').click();
+$('file').onchange = async () => {
+  const f = $('file').files[0]; if (!f) return;
+  say($('picMsg'), 'Uploading...');
+  try {
+    const img = await createImageBitmap(f), s = Math.min(img.width, img.height);
+    const c = document.createElement('canvas'); c.width = c.height = 256;
+    c.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 256, 256);
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.85));
+    const path = user.id + '/' + Date.now() + '.jpg';
+    const up = await db.storage.from('avatars').upload(path, blob, {contentType: 'image/jpeg'});
+    if (up.error) throw up.error;
+    const old = avatarUrl;
+    avatarUrl = db.storage.from('avatars').getPublicUrl(path).data.publicUrl;
+    await saveProfile();
+    if (old && old.includes('/avatars/')) db.storage.from('avatars').remove([old.split('/avatars/')[1]]);
+    drawAvatar(); say($('picMsg'), 'Picture updated.', 'ok');
+  } catch (e) { say($('picMsg'), 'Could not upload: ' + explain(e), 'err'); }
+  $('file').value = '';
+};
+
+$('changePw').onclick = async () => {
+  const a = $('pw1').value, b = $('pw2').value;
+  if (a.length < 8) return say($('pwMsg'), 'Use at least 8 characters.', 'err');
+  if (a !== b) return say($('pwMsg'), 'The two passwords do not match.', 'err');
+  $('changePw').disabled = true; say($('pwMsg'), 'Updating...');
+  const {error} = await db.auth.updateUser({password: a});
+  if (error) say($('pwMsg'), error.message, 'err');
+  else { say($('pwMsg'), 'Password updated. Use it next time you log in.', 'ok'); $('pw1').value = $('pw2').value = ''; }
+  $('changePw').disabled = false;
+};
+</script>
+</body>
+</html>

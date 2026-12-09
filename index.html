@@ -118,6 +118,7 @@ input:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 4px var(--glow
   </section>
 </main>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
 <script>
 // ---- Light / dark mode (remembers your choice) ----
 const root = document.documentElement, themeBtn = document.getElementById('theme');
@@ -149,15 +150,42 @@ document.querySelectorAll('.eye').forEach(b => b.onclick = () => {
   b.textContent = hidden ? 'Hide' : 'Show';
 });
 
-// ---- Form checks (Supabase gets connected in the next step) ----
-document.querySelectorAll('form').forEach(f => f.addEventListener('submit', e => {
+// ---- Supabase connection ----
+const SUPABASE_URL = 'https://opofvqqafllvhuuztcsr.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_f4EjmlnEEOln6Wlt5fKuVw_Jk0Nac8j';
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// Already logged in? Go straight to the dashboard.
+db.auth.getSession().then(({data}) => { if (data.session) location.replace('dashboard.html'); });
+
+function friendly(err){
+  const m = (err.message || '').toLowerCase();
+  if (m.includes('invalid login')) return 'Wrong email or password. Check them and try again.';
+  if (m.includes('already registered')) return 'This email already has an account. Use the Log in tab.';
+  if (m.includes('rate limit')) return 'Too many tries. Wait a few minutes and try again.';
+  if (m.includes('failed to fetch')) return 'Cannot reach Supabase. Check your internet and the Project URL.';
+  return err.message;
+}
+
+document.querySelectorAll('form').forEach(f => f.addEventListener('submit', async e => {
   e.preventDefault();
-  const msg = f.querySelector('.msg'), email = f.email.value.trim(), pw = f.password.value;
+  const msg = f.querySelector('.msg'), btn = f.querySelector('.btn');
+  const email = f.email.value.trim(), password = f.password.value;
   msg.className = 'msg err';
   if (!/^\S+@\S+\.\S+$/.test(email)) return msg.textContent = 'Enter a valid email, like you@example.com.';
-  if (pw.length < 8) return msg.textContent = 'Use a password with at least 8 characters.';
-  msg.className = 'msg ok';
-  msg.textContent = 'Looks good. Next step: we connect this to Supabase.';
+  if (password.length < 8) return msg.textContent = 'Use a password with at least 8 characters.';
+  btn.disabled = true; msg.className = 'msg'; msg.textContent = 'One moment...';
+  try {
+    const signingUp = f.id === 'signup';
+    const {data, error} = signingUp ? await db.auth.signUp({email, password}) : await db.auth.signInWithPassword({email, password});
+    if (error) throw error;
+    if (data.session) return location.replace('dashboard.html');
+    msg.className = 'msg ok';
+    msg.textContent = 'Account created. Check your email to confirm it, then log in.';
+  } catch (err) {
+    msg.className = 'msg err'; msg.textContent = friendly(err);
+  }
+  btn.disabled = false;
 }));
 </script>
 </body>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daybreak: Your day</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EAF2EF;--bg2:#F7F3E8;--card:#FFFFFFcc;--ink:#1D3B3A;--muted:#58706E;--accent:#2F8F83;--accent-ink:#fff;--line:#1D3B3A22;--glow:#F4B86066}
+[data-theme="dark"]{--bg:#0F1A2B;--bg2:#1A2340;--card:#17233Acc;--ink:#E8EEF5;--muted:#9DB0C4;--accent:#6FD3C0;--accent-ink:#0F1A2B;--line:#E8EEF533;--glow:#E9E4C833}
+*{box-sizing:border-box;margin:0}
+body{font-family:Figtree,system-ui,sans-serif;color:var(--ink);background:linear-gradient(160deg,var(--bg) 40%,var(--bg2));min-height:100vh;transition:background .6s,color .4s}
+.top{display:flex;justify-content:space-between;align-items:center;padding:20px clamp(20px,5vw,56px)}
+.brand{font-family:Fraunces,serif;font-weight:700;font-size:1.5rem}
+.right{display:flex;gap:10px;align-items:center}
+.pill,.toggle{border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font:500 .92rem Figtree;border-radius:999px;transition:.2s}
+.pill{padding:11px 18px}.pill:hover{border-color:var(--accent)}
+.me{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink)}.me img{width:28px;height:28px;border-radius:50%;object-fit:cover}
+.toggle{width:46px;height:46px;font-size:1.2rem}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+main{max-width:1100px;margin:0 auto;padding:30px clamp(20px,5vw,56px) 60px}
+h1{font-family:Fraunces,serif;font-size:clamp(2rem,4.5vw,3.2rem);line-height:1.1}
+.sub{margin-top:10px;color:var(--muted);font-size:1.1rem}
+.grid{margin-top:44px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px}
+.box{display:flex;flex-direction:column;gap:12px;text-align:left;min-height:240px;padding:28px;border-radius:26px;border:1px solid var(--line);
+  background:var(--card);backdrop-filter:blur(10px);color:var(--ink);text-decoration:none;cursor:pointer;font:inherit;
+  transition:transform .25s,box-shadow .25s,border-color .25s}
+.box:hover{transform:translateY(-5px);border-color:var(--accent);box-shadow:0 26px 50px -28px var(--accent)}
+.icon{font-size:2.2rem}
+.box h2{font-family:Fraunces,serif;font-size:1.5rem}
+.box p{color:var(--muted);line-height:1.5}
+.tag{margin-top:auto;font-size:.88rem;color:var(--accent);font-weight:600}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:14px;opacity:0;pointer-events:none;transition:.3s}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">Daybreak</div>
+  <div class="right">
+    <a class="pill me" href="profile.html"><img id="meImg" alt="" hidden><span id="meName">Profile</span></a>
+    <button class="pill" id="logout">Log out</button>
+    <button class="toggle" id="theme" aria-label="Switch between light and dark mode">🌙</button>
+  </div>
+</header>
+
+<main hidden id="app">
+  <h1 id="hello">Hello</h1>
+  <p class="sub">Where would you like to start?</p>
+  <div class="grid">
+    <button class="box" data-page="journal.html"><span class="icon">📖</span><h2>Journal</h2><p>Write freely and look back on your days.</p><span class="tag">Open</span></button>
+    <button class="box" data-page="tasks.html"><span class="icon">✅</span><h2>Tasks</h2><p>Daily and weekly checklists that reset for you.</p><span class="tag">Open</span></button>
+    <button class="box" data-page="psycho.html"><span class="icon">🧭</span><h2>Psycho-Cybernetics</h2><p>Every chapter's exercises, one day at a time.</p><span class="tag">Open</span></button>
+  </div>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
+<script>
+const root = document.documentElement, themeBtn = document.getElementById('theme');
+function setTheme(t){ root.dataset.theme = t; themeBtn.textContent = t === 'dark' ? '☀️' : '🌙'; try{localStorage.setItem('theme',t)}catch(e){} }
+let saved = null; try{saved = localStorage.getItem('theme')}catch(e){}
+setTheme(saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+themeBtn.onclick = () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
+
+const db = supabase.createClient('https://opofvqqafllvhuuztcsr.supabase.co', 'sb_publishable_f4EjmlnEEOln6Wlt5fKuVw_Jk0Nac8j');
+
+// Only logged-in people can see this page.
+db.auth.getSession().then(async ({data}) => {
+  if (!data.session) return location.replace('index.html');
+  const user = data.session.user;
+  let name = (user.email || '').split('@')[0];
+  try {
+    const {data: p} = await db.from('profiles').select('display_name,username,avatar_url').eq('id', user.id).maybeSingle();
+    if (p) {
+      name = p.display_name || p.username || name;
+      document.getElementById('meName').textContent = p.username ? '@' + p.username : name;
+      if (p.avatar_url) { const i = document.getElementById('meImg'); i.src = p.avatar_url; i.hidden = false; }
+    }
+  } catch (e) {}
+  const h = new Date().getHours();
+  const part = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+  document.getElementById('hello').textContent = part + ', ' + name + '.';
+  document.getElementById('app').hidden = false;
+});
+
+document.getElementById('logout').onclick = async () => { await db.auth.signOut(); location.replace('index.html'); };
+
+// These pages are built in the next steps.
+const toast = document.getElementById('toast');
+document.querySelectorAll('.box').forEach(b => b.onclick = () => {
+  toast.textContent = b.querySelector('h2').textContent + ' is coming in the next step.';
+  toast.classList.add('on'); setTimeout(() => toast.classList.remove('on'), 2200);
+});
+</script>
+</body>
+</html>
