@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daybreak: Journal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EAF2EF;--bg2:#F7F3E8;--card:#FFFFFFcc;--ink:#1D3B3A;--muted:#58706E;--accent:#2F8F83;--accent-ink:#fff;--line:#1D3B3A22;--glow:#F4B86066;--sun:#F4B860}
+[data-theme="dark"]{--bg:#0F1A2B;--bg2:#1A2340;--card:#17233Acc;--ink:#E8EEF5;--muted:#9DB0C4;--accent:#6FD3C0;--accent-ink:#0F1A2B;--line:#E8EEF533;--glow:#E9E4C833;--sun:#E9E4C8}
+*{box-sizing:border-box;margin:0}
+body{font-family:Figtree,system-ui,sans-serif;color:var(--ink);background:linear-gradient(160deg,var(--bg) 40%,var(--bg2));min-height:100vh;transition:background .6s,color .4s}
+.top{display:flex;justify-content:space-between;align-items:center;padding:20px clamp(20px,5vw,56px)}
+.brand{font-family:Fraunces,serif;font-weight:700;font-size:1.5rem}
+.right{display:flex;gap:10px;align-items:center}
+.pill,.toggle{border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font:500 .92rem Figtree;border-radius:999px;text-decoration:none;display:inline-block}
+.pill{padding:11px 18px}.pill:hover{border-color:var(--accent)}
+.toggle{width:46px;height:46px;font-size:1.2rem}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+main{max-width:1100px;margin:0 auto;padding:10px clamp(20px,5vw,56px) 70px}
+h1{font-family:Fraunces,serif;font-size:clamp(2rem,4.5vw,3rem)}
+.sub{color:var(--muted);margin-top:6px}
+.tabs{display:inline-grid;grid-auto-flow:column;gap:4px;background:var(--line);border-radius:14px;padding:4px;margin:22px 0}
+.tab{padding:10px 22px;border:0;border-radius:11px;background:none;font:600 .95rem Figtree;color:var(--muted);cursor:pointer}
+.tab[aria-selected="true"]{background:var(--bg);color:var(--ink);box-shadow:0 2px 8px #0002}
+.layout{display:grid;grid-template-columns:340px 1fr;gap:22px;align-items:start}
+.card{background:var(--card);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:26px;padding:24px;display:grid;gap:16px}
+h2{font-family:Fraunces,serif;font-size:1.35rem}
+.cal-head{display:flex;justify-content:space-between;align-items:center}
+.nav{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer;font-size:1.1rem}
+.nav:hover{border-color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.dow{font-size:.78rem;color:var(--muted);padding-bottom:4px}
+.day{aspect-ratio:1;border:0;border-radius:12px;background:none;color:var(--ink);font:500 .95rem Figtree;cursor:pointer;position:relative;transition:background .2s}
+.day:hover{background:var(--line)}
+.day.today{box-shadow:inset 0 0 0 2px var(--sun)}
+.day.has::after{content:"";position:absolute;bottom:5px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--accent)}
+.day.sel{background:var(--accent);color:var(--accent-ink);font-weight:600}
+.day.sel.has::after{background:var(--accent-ink)}
+.date-title{font-family:Fraunces,serif;font-size:1.5rem}
+textarea,input[type=date]{width:100%;padding:14px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:1rem/1.6 Figtree}
+textarea{min-height:340px;resize:vertical}
+textarea:focus,input:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 4px var(--glow)}
+.btn{padding:12px 20px;border:0;border-radius:14px;background:var(--accent);color:var(--accent-ink);font:600 .98rem Figtree;cursor:pointer;transition:.2s}
+.btn:hover{filter:brightness(1.07)}.btn:disabled{opacity:.5;cursor:default}
+.btn.ghost{background:none;border:1.5px solid var(--line);color:var(--ink)}
+.btn.ghost:hover{border-color:var(--accent)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.msg{font-size:.9rem;color:var(--muted);min-height:1.2em}.msg.ok{color:var(--accent)}.msg.err{color:#D2574B}
+details.voice{border:1.5px dashed var(--accent);border-radius:18px;padding:14px 16px}
+details.voice summary{cursor:pointer;font-weight:600}
+details.voice ol{margin:12px 0 12px 20px;line-height:1.7;color:var(--muted)}
+details.voice textarea{min-height:150px;font-size:.88rem}
+.item{border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:10px}
+.item pre{white-space:pre-wrap;font:.92rem/1.6 Figtree;color:var(--muted);margin-top:8px}
+.item summary{cursor:pointer;font-weight:600}
+.meta{font-size:.85rem;color:var(--muted)}
+.hidden{display:none!important}
+dialog{border:1px solid var(--line);border-radius:26px;background:var(--bg);color:var(--ink);padding:26px;width:min(440px,92vw)}
+dialog::backdrop{background:#0008;backdrop-filter:blur(4px)}
+dialog form{display:grid;gap:14px}
+.opt{display:flex;gap:10px;align-items:center;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;cursor:pointer}
+.opt:has(input:checked){border-color:var(--accent);background:var(--glow)}
+@media(max-width:860px){.layout{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">Daybreak</div>
+  <div class="right">
+    <a class="pill" href="dashboard.html">Dashboard</a>
+    <button class="toggle" id="theme" aria-label="Switch between light and dark mode">🌙</button>
+  </div>
+</header>
+
+<main hidden id="app">
+  <h1>Journal</h1>
+  <p class="sub">One page for every day. Small notes now, clear patterns later.</p>
+  <div class="tabs" role="tablist">
+    <button class="tab" id="tab-j" role="tab" aria-selected="true">Daily journal</button>
+    <button class="tab" id="tab-a" role="tab" aria-selected="false">Analysis</button>
+  </div>
+
+  <!-- DAILY JOURNAL -->
+  <section id="pane-j" class="layout">
+    <div class="card">
+      <div class="cal-head">
+        <button class="nav" id="prev" aria-label="Previous month">‹</button>
+        <h2 id="monthLabel"></h2>
+        <button class="nav" id="next" aria-label="Next month">›</button>
+      </div>
+      <div class="grid" id="grid"></div>
+      <div class="row"><button class="btn ghost" id="todayBtn">Today</button><button class="btn" id="dlBtn">Download journal</button></div>
+      <p class="meta" id="count"></p>
+    </div>
+
+    <div class="card">
+      <div class="date-title" id="dayTitle"></div>
+      <details class="voice">
+        <summary>Write with your voice</summary>
+        <ol>
+          <li>Copy the text below.</li>
+          <li>Open your AI app (ChatGPT, Gemini, Claude or any other), paste it, then send your voice note about your day.</li>
+          <li>Copy the AI's answer and paste it into the journal box here.</li>
+        </ol>
+        <textarea id="prompt" readonly></textarea>
+        <div class="row" style="margin-top:10px"><button class="btn ghost" id="copyPrompt">Copy this text</button><span class="msg" id="copyMsg"></span></div>
+      </details>
+      <textarea id="text" placeholder="How was your day? Write here, or paste your organized entry."></textarea>
+      <p class="msg" id="status" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <!-- ANALYSIS -->
+  <section id="pane-a" class="hidden">
+    <div class="layout" style="grid-template-columns:1fr 1fr">
+      <div class="card">
+        <h2>Save an analysis</h2>
+        <p class="meta">1. Press "Download journal" in the Daily journal tab. 2. Send the file to your AI. 3. Paste its answer here.</p>
+        <label class="meta">Period starts<input type="date" id="aStart"></label>
+        <label class="meta">Period ends<input type="date" id="aEnd"></label>
+        <textarea id="aText" style="min-height:220px" placeholder="Paste the AI's analysis here."></textarea>
+        <div class="row"><button class="btn" id="aSave">Save analysis</button><span class="msg" id="aMsg" aria-live="polite"></span></div>
+      </div>
+      <div class="card">
+        <h2>Your analyses</h2>
+        <div class="row"><button class="btn" id="cmpBtn" disabled>Download comparison</button><span class="meta">Tick two analyses to compare them.</span></div>
+        <div id="list" style="display:grid;gap:12px"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<dialog id="dlg">
+  <form method="dialog" id="dlForm">
+    <h2>Download journal</h2>
+    <label class="opt"><input type="radio" name="r" value="7"> Last 7 days</label>
+    <label class="opt"><input type="radio" name="r" value="30" checked> Last month (30 days)</label>
+    <label class="opt"><input type="radio" name="r" value="365"> Last year (365 days)</label>
+    <label class="opt"><input type="radio" name="r" value="custom"> From a date to a date</label>
+    <div class="row hidden" id="custom"><input type="date" id="from" style="flex:1"><input type="date" id="to" style="flex:1"></div>
+    <p class="msg" id="dlInfo"></p>
+    <div class="row"><button class="btn" id="dlGo" value="go">Download</button><button class="btn ghost" value="cancel">Cancel</button></div>
+  </form>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
+<script>
+// ---------- Theme ----------
+const root = document.documentElement, themeBtn = document.getElementById('theme');
+function setTheme(t){ root.dataset.theme = t; themeBtn.textContent = t === 'dark' ? '☀️' : '🌙'; try{localStorage.setItem('theme',t)}catch(e){} }
+let savedTheme = null; try{savedTheme = localStorage.getItem('theme')}catch(e){}
+setTheme(savedTheme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+themeBtn.onclick = () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
+
+// ---------- Helpers ----------
+const db = supabase.createClient('https://opofvqqafllvhuuztcsr.supabase.co', 'sb_publishable_f4EjmlnEEOln6Wlt5fKuVw_Jk0Nac8j');
+const $ = id => document.getElementById(id);
+const h = (t, p = {}, ...c) => { const e = Object.assign(document.createElement(t), p); e.append(...c); return e; };
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const nice = s => parse(s).toLocaleDateString(undefined, {day: 'numeric', month: 'short', year: 'numeric'});
+const WEEK_START = 6; // 0 = Sunday, 6 = Saturday, 1 = Monday
+const todayKey = ymd(new Date());
+let user, entries = {}, analyses = [], view = new Date(), selected = todayKey, timer = null, dirty = false;
+view.setDate(1);
+
+function explain(e){
+  if (e.code === '42P01' || e.code === '42501') return 'The journal tables are not set up yet. Run the SQL step in Supabase first.';
+  return e.message || 'Something went wrong.';
+}
+function say(el, t, k){ el.className = 'msg ' + (k || ''); el.textContent = t; }
+function saveFile(name, text){
+  const a = h('a', {href: URL.createObjectURL(new Blob([text], {type: 'text/plain;charset=utf-8'})), download: name});
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+}
+
+// ---------- Voice helper text ----------
+$('prompt').value = `I am going to send you a voice note (or its transcript) about my day. Turn it into one organized journal entry that I can paste into my journal app.
+
+Rules:
+- Use only what I say. Do not invent facts, feelings or events. If something is missing, write "Not mentioned".
+- Write in the first person, in simple warm language. Fix grammar but keep my voice.
+- Reply with the entry only, in plain text (no ** or # symbols), using exactly these labels:
+
+Summary:
+What happened:
+Wins (small ones count):
+Struggles:
+Mood (1-10) and why:
+Energy (1-10) and why:
+Habits today (sleep, food, movement, learning, screen time, other):
+Choices I am proud of:
+Choices I would change:
+People and influences (who or what shaped my day):
+Tomorrow's one focus:
+
+Here is my voice note:`;
+$('copyPrompt').onclick = async () => {
+  try { await navigator.clipboard.writeText($('prompt').value); say($('copyMsg'), 'Copied.', 'ok'); }
+  catch(e){ $('prompt').select(); say($('copyMsg'), 'Press Ctrl + C to copy.', 'err'); }
+};
+
+// ---------- Calendar ----------
+function renderCal(){
+  const y = view.getFullYear(), m = view.getMonth();
+  $('monthLabel').textContent = view.toLocaleDateString(undefined, {month: 'long', year: 'numeric'});
+  const g = $('grid'); g.textContent = '';
+  for (let i = 0; i < 7; i++) g.append(h('span', {className: 'dow'}, new Date(2023, 0, 1 + (i + WEEK_START) % 7).toLocaleDateString(undefined, {weekday: 'short'})));
+  const lead = (new Date(y, m, 1).getDay() - WEEK_START + 7) % 7, days = new Date(y, m + 1, 0).getDate();
+  for (let i = 0; i < lead; i++) g.append(h('span'));
+  for (let d = 1; d <= days; d++){
+    const key = y + '-' + pad(m + 1) + '-' + pad(d);
+    g.append(h('button', {type: 'button', textContent: String(d),
+      className: 'day' + (key === selected ? ' sel' : '') + (key === todayKey ? ' today' : '') + (entries[key] ? ' has' : ''),
+      onclick: () => pick(key)}));
+  }
+  const n = Object.keys(entries).length;
+  $('count').textContent = n + (n === 1 ? ' day' : ' days') + ' written so far';
+}
+function showDay(){
+  $('dayTitle').textContent = parse(selected).toLocaleDateString(undefined, {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'});
+  $('text').value = entries[selected] || '';
+  say($('status'), '');
+}
+async function pick(key){
+  await flush(); selected = key;
+  const d = parse(key); view = new Date(d.getFullYear(), d.getMonth(), 1);
+  renderCal(); showDay();
+}
+$('prev').onclick = () => { view = new Date(view.getFullYear(), view.getMonth() - 1, 1); renderCal(); };
+$('next').onclick = () => { view = new Date(view.getFullYear(), view.getMonth() + 1, 1); renderCal(); };
+$('todayBtn').onclick = () => pick(todayKey);
+
+// ---------- Saving entries (automatic) ----------
+async function persist(key, text){
+  say($('status'), 'Saving...');
+  try {
+    if (text.trim() === ''){
+      const {error} = await db.from('journal_entries').delete().eq('user_id', user.id).eq('entry_date', key);
+      if (error) throw error; delete entries[key];
+    } else {
+      const {error} = await db.from('journal_entries').upsert({user_id: user.id, entry_date: key, content: text, updated_at: new Date().toISOString()});
+      if (error) throw error; entries[key] = text;
+    }
+    say($('status'), 'Saved.', 'ok'); renderCal();
+  } catch(e){ say($('status'), explain(e), 'err'); if (key === selected) dirty = true; }
+}
+async function flush(){
+  if (!dirty) return;
+  clearTimeout(timer); dirty = false;
+  await persist(selected, $('text').value);
+}
+$('text').oninput = () => { dirty = true; say($('status'), 'Writing...'); clearTimeout(timer); timer = setTimeout(flush, 1200); };
+document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
+addEventListener('beforeunload', e => { if (dirty) e.preventDefault(); });
+
+// ---------- Download journal ----------
+function chosenRange(){
+  const r = document.querySelector('input[name=r]:checked').value;
+  if (r === 'custom') return [$('from').value, $('to').value];
+  const end = new Date(); end.setHours(0, 0, 0, 0);
+  const start = new Date(end); start.setDate(end.getDate() - (Number(r) - 1));
+  return [ymd(start), ymd(end)];
+}
+function updateInfo(){
+  const [a, b] = chosenRange();
+  $('custom').classList.toggle('hidden', document.querySelector('input[name=r]:checked').value !== 'custom');
+  if (!a || !b || a > b){ say($('dlInfo'), 'Choose a start date that comes before the end date.', 'err'); $('dlGo').disabled = true; return; }
+  const n = Object.keys(entries).filter(k => k >= a && k <= b).length;
+  $('dlGo').disabled = n === 0;
+  say($('dlInfo'), n === 0 ? 'No entries in this period yet.' : n + ' written ' + (n === 1 ? 'day' : 'days') + ' from ' + nice(a) + ' to ' + nice(b) + '.');
+}
+$('dlBtn').onclick = async () => { await flush(); $('from').value = $('to').value = todayKey; updateInfo(); $('dlg').showModal(); };
+$('dlForm').oninput = updateInfo;
+$('dlForm').onsubmit = e => {
+  if (e.submitter && e.submitter.value !== 'go') return;
+  const [a, b] = chosenRange();
+  const keys = Object.keys(entries).filter(k => k >= a && k <= b).sort();
+  const total = Math.round((parse(b) - parse(a)) / 864e5) + 1;
+  const body = keys.map(k => '=== ' + k + ' (' + parse(k).toLocaleDateString('en-US', {weekday: 'long'}) + ') ===\n' + entries[k].trim()).join('\n\n');
+  const text = `JOURNAL ANALYSIS REQUEST (based on the book "The Compound Effect" by Darren Hardy)
+Period: ${a} to ${b}
+Days written: ${keys.length} of ${total}
+
+INSTRUCTIONS FOR THE AI
+You are a calm, honest, encouraging habit coach. Analyze the journal below using the ideas of "The Compound Effect": small daily choices repeated over time create big results, habits (good and bad) are built from tiny choices, tracking makes patterns visible, momentum builds from consistency, the people and inputs around us shape us, and results show up slowly and then all at once.
+Core ideas to apply (in your own words):
+1. Small choices: tiny daily decisions look harmless, but repeated for months they decide where life ends up.
+2. Habits: find which routines are helping and which are quietly hurting, and suggest replacing a bad habit with a good one instead of just stopping it.
+3. Tracking: patterns only appear when things are written down, so point out what the entries reveal that the writer may not notice.
+4. Momentum: consistency builds speed, and small wins make the next day easier. Notice streaks and gaps.
+5. Influences: the people, media and environment around the writer pull them up or down.
+6. Time: results are slow at first, so judge the direction of the trend, not one bad or good day.
+Rules:
+- Use only what is written in the journal. Do not invent events. If the data is thin, say so.
+- Paraphrase the book's ideas in your own words. Do not quote the book at length.
+- Be specific: mention dates and repeated words or situations as evidence.
+- Be kind but direct. No medical or mental health diagnoses.
+
+Reply in plain text (no ** or # symbols) with exactly these headings:
+Period analyzed:
+Overall picture (3 to 5 sentences):
+Good habits I am building (with evidence):
+Habits that are holding me back (with evidence):
+Small choices that are compounding (up or down):
+Patterns in mood and energy:
+Influences (people, environment, inputs):
+Momentum and consistency (including days I did not write):
+My 3 tips for the next period (small and specific):
+One experiment to try for the next 30 days:
+Questions I should ask myself:
+
+JOURNAL ENTRIES
+${body}
+`;
+  saveFile('journal-' + a + '-to-' + b + '.txt', text);
+  $('aStart').value = a; $('aEnd').value = b;
+};
+
+// ---------- Tabs ----------
+function tab(which){
+  $('pane-j').classList.toggle('hidden', which !== 'j'); $('pane-a').classList.toggle('hidden', which !== 'a');
+  $('tab-j').setAttribute('aria-selected', which === 'j'); $('tab-a').setAttribute('aria-selected', which === 'a');
+}
+$('tab-j').onclick = () => tab('j');
+$('tab-a').onclick = async () => { await flush(); tab('a'); };
+
+// ---------- Analyses ----------
+function renderList(){
+  const L = $('list'); L.textContent = '';
+  if (!analyses.length) L.append(h('p', {className: 'meta'}, 'Nothing saved yet. Your first analysis will appear here.'));
+  const num = {}; [...analyses].sort((x, y) => x.created_at.localeCompare(y.created_at)).forEach((a, i) => num[a.id] = i + 1);
+  analyses.forEach(a => {
+    const cb = h('input', {type: 'checkbox', value: a.id, onchange: updateCmp});
+    cb.className = 'cmp';
+    L.append(h('div', {className: 'item'},
+      h('div', {className: 'row', style: 'justify-content:space-between'},
+        h('strong', {}, 'Analysis ' + num[a.id] + ': ' + nice(a.period_start) + ' to ' + nice(a.period_end)),
+        h('label', {className: 'meta'}, cb, ' Compare')),
+      h('span', {className: 'meta'}, 'Saved on ' + nice(a.created_at.slice(0, 10))),
+      h('details', {}, h('summary', {}, 'Read'), h('pre', {}, a.content)),
+      h('div', {className: 'row'},
+        h('button', {className: 'btn ghost', type: 'button', onclick: () => saveFile('analysis-' + num[a.id] + '-' + a.period_start + '-to-' + a.period_end + '.txt',
+          'ANALYSIS ' + num[a.id] + ' OF MY JOURNAL\nPeriod: ' + a.period_start + ' to ' + a.period_end + '\n\n' + a.content)}, 'Download'),
+        h('button', {className: 'btn ghost', type: 'button', onclick: async () => {
+          if (!confirm('Delete this analysis?')) return;
+          const {error} = await db.from('journal_analyses').delete().eq('id', a.id);
+          if (!error){ analyses = analyses.filter(x => x.id !== a.id); renderList(); updateCmp(); }
+        }}, 'Delete'))));
+  });
+}
+function updateCmp(){ $('cmpBtn').disabled = document.querySelectorAll('.cmp:checked').length !== 2; }
+$('cmpBtn').onclick = () => {
+  const ids = [...document.querySelectorAll('.cmp:checked')].map(c => c.value);
+  const [o, n] = analyses.filter(a => ids.includes(a.id)).sort((x, y) => x.period_end.localeCompare(y.period_end));
+  saveFile('compare-' + o.period_end + '-vs-' + n.period_end + '.txt', `ANALYSIS COMPARISON REQUEST (based on the book "The Compound Effect" by Darren Hardy)
+
+INSTRUCTIONS FOR THE AI
+Below are two analyses of my journal, an OLDER one and a NEWER one. Compare them using the ideas of "The Compound Effect": small choices repeated over time, habits, tracking, momentum, and the influences around me. Show me whether my small choices are compounding in the right direction.
+Rules: use only what is written below, do not invent facts, paraphrase the book instead of quoting it, and be kind but direct.
+
+Reply in plain text (no ** or # symbols) with exactly these headings:
+What improved:
+What got worse:
+What stayed the same:
+Habits that grew stronger or weaker:
+Is momentum building? (with evidence):
+My 3 tips for the next period:
+One experiment for the next 30 days:
+
+OLDER ANALYSIS (${o.period_start} to ${o.period_end})
+${o.content}
+
+NEWER ANALYSIS (${n.period_start} to ${n.period_end})
+${n.content}
+`);
+};
+$('aSave').onclick = async () => {
+  const s = $('aStart').value, e = $('aEnd').value, t = $('aText').value.trim();
+  if (!s || !e || s > e) return say($('aMsg'), 'Choose the period: start date first, then end date.', 'err');
+  if (!t) return say($('aMsg'), 'Paste the AI analysis first.', 'err');
+  $('aSave').disabled = true; say($('aMsg'), 'Saving...');
+  const {data, error} = await db.from('journal_analyses').insert({user_id: user.id, period_start: s, period_end: e, content: t}).select().single();
+  if (error) say($('aMsg'), explain(error), 'err');
+  else { analyses.unshift(data); analyses.sort((x, y) => y.period_end.localeCompare(x.period_end)); renderList(); $('aText').value = ''; say($('aMsg'), 'Saved.', 'ok'); }
+  $('aSave').disabled = false;
+};
+
+// ---------- Start ----------
+(async () => {
+  const {data} = await db.auth.getSession();
+  if (!data.session) return location.replace('index.html');
+  user = data.session.user;
+  const [en, an] = await Promise.all([
+    db.from('journal_entries').select('entry_date,content').order('entry_date'),
+    db.from('journal_analyses').select('*').order('period_end', {ascending: false})]);
+  if (en.error) say($('status'), explain(en.error), 'err');
+  (en.data || []).forEach(r => entries[r.entry_date] = r.content);
+  analyses = an.data || [];
+  $('app').hidden = false;
+  renderCal(); showDay(); renderList();
+})();
+</script>
+</body>
+</html>
