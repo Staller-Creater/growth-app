@@ -36,6 +36,8 @@ h1{font-family:Fraunces,serif;font-size:clamp(2rem,4.5vw,3.2rem);line-height:1.1
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
+<link rel="stylesheet" href="daybreak.css">
+<script src="daybreak.js" defer></script>
 </head>
 <body>
 <header class="top">
@@ -85,7 +87,30 @@ db.auth.getSession().then(async ({data}) => {
   const part = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
   document.getElementById('hello').textContent = part + ', ' + name + '.';
   document.getElementById('app').hidden = false;
+  loadStats();
 });
+
+// Live status on the boxes
+async function loadStats(){
+  const pad = n => String(n).padStart(2, '0'), now = new Date();
+  const today = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()), ym = today.slice(0, 7);
+  const tag = p => document.querySelector('.box[data-page="' + p + '"] .tag');
+  try {
+    const j = await db.from('journal_entries').select('entry_date').eq('entry_date', today).maybeSingle();
+    if (!j.error) tag('journal.html').textContent = j.data ? 'Written today ✓' : 'Not written yet today';
+  } catch (e) {}
+  try {
+    const [t, c] = await Promise.all([
+      db.from('tasks').select('id,repeat_type,once_date,start_date,ends_on,weekdays'),
+      db.from('task_completions').select('task_id,done_date').gte('done_date', ym + '-01').lte('done_date', today)]);
+    if (t.error || c.error) return;
+    const wd = now.getDay();
+    const todays = t.data.filter(x => x.repeat_type === 'once' ? x.once_date === today
+      : today >= x.start_date && (!x.ends_on || today <= x.ends_on) && (x.repeat_type === 'daily' || x.weekdays.includes(wd)));
+    const doneToday = c.data.filter(r => r.done_date === today && todays.some(x => x.id === r.task_id)).length;
+    tag('tasks.html').textContent = (todays.length ? doneToday + ' of ' + todays.length + ' done today' : 'Nothing planned today') + '  ·  ' + c.data.length + ' this month';
+  } catch (e) {}
+}
 
 document.getElementById('logout').onclick = async () => { await db.auth.signOut(); location.replace('index.html'); };
 

@@ -1,0 +1,89 @@
+/* Daybreak shared design layer. Loaded by every page after its own styles. */
+@view-transition { navigation: auto; }
+html { scroll-behavior: smooth; overflow-x: clip; }
+html[data-theme="dark"] { color-scheme: dark; }
+body { overflow-x: clip; }
+::selection { background: var(--glow); }
+* { scrollbar-width: thin; scrollbar-color: var(--accent) transparent; }
+
+/* ---------- Living sky (sun by day, moon by night, moves with your clock) ---------- */
+.sky { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.sky-body {
+  position: absolute; width: clamp(90px, 14vw, 150px); aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle at 38% 36%, #FFE9B0, var(--sun) 62%, #E79A3C);
+  box-shadow: 0 0 90px 36px var(--glow); opacity: .55;
+  transition: left 40s linear, top 40s linear, opacity 1.2s, background 1s, box-shadow 1s;
+}
+html[data-theme="dark"] .sky-body {
+  background:
+    radial-gradient(circle at 30% 34%, #0002 0 9%, transparent 10%),
+    radial-gradient(circle at 62% 58%, #0002 0 12%, transparent 13%),
+    radial-gradient(circle at 44% 74%, #0002 0 6%, transparent 7%),
+    radial-gradient(circle at 38% 36%, #FFFDF0, var(--sun) 68%, #BDB78F);
+  box-shadow: 0 0 80px 24px var(--glow);
+}
+.stars, .clouds { position: absolute; inset: 0; transition: opacity 1.2s; }
+.stars { opacity: 0; }
+html[data-theme="dark"] .stars { opacity: 1; }
+html[data-theme="dark"] .clouds { opacity: 0; }
+.star { position: absolute; width: var(--s); height: var(--s); border-radius: 50%; background: var(--sun); opacity: .15; animation: twinkle var(--d) ease-in-out var(--dl) infinite; }
+@keyframes twinkle { 50% { opacity: .85; } }
+.shoot { position: absolute; width: 130px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--sun), transparent); opacity: 0; }
+.shoot.go { animation: shoot 1.5s ease-out; }
+@keyframes shoot { 0% { opacity: 0; transform: translate(0, 0) rotate(24deg); } 12% { opacity: 1; } 100% { opacity: 0; transform: translate(360px, 160px) rotate(24deg); } }
+.cloud { position: absolute; height: 54px; border-radius: 99px; background: #fff; opacity: .5; filter: blur(14px); animation: drift var(--d) linear infinite; }
+@keyframes drift { from { transform: translateX(-30vw); } to { transform: translateX(130vw); } }
+
+/* ---------- Header ---------- */
+.top { position: sticky; top: 0; z-index: 6; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) 82%, transparent), transparent); }
+.brand::before { content: ""; display: inline-block; width: .55em; height: .55em; border-radius: 50%; margin-right: .45em; vertical-align: .08em;
+  background: var(--sun); box-shadow: 0 0 14px 3px var(--glow); animation: breathe 4.5s ease-in-out infinite; }
+@keyframes breathe { 50% { transform: scale(1.25); box-shadow: 0 0 22px 7px var(--glow); } }
+h1 { background: linear-gradient(120deg, var(--ink) 35%, var(--accent)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+
+/* ---------- Sun / moon theme button ---------- */
+#theme { font-size: 0 !important; color: transparent !important; display: grid; place-items: center; position: relative; }
+#theme::before {
+  content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--sun);
+  transition: width .6s cubic-bezier(.3,.8,.3,1), height .6s cubic-bezier(.3,.8,.3,1), background .5s, box-shadow .6s, transform .6s;
+  box-shadow: inset 0 0 0 0 var(--sun), 0 -11px 0 -4px var(--sun), 0 11px 0 -4px var(--sun), 11px 0 0 -4px var(--sun), -11px 0 0 -4px var(--sun),
+    8px 8px 0 -4px var(--sun), -8px 8px 0 -4px var(--sun), 8px -8px 0 -4px var(--sun), -8px -8px 0 -4px var(--sun);
+}
+html[data-theme="dark"] #theme::before {
+  width: 20px; height: 20px; background: transparent; transform: rotate(-24deg);
+  box-shadow: inset -7px 0 0 0 var(--sun), 0 -11px 0 -4px transparent, 0 11px 0 -4px transparent, 11px 0 0 -4px transparent, -11px 0 0 -4px transparent,
+    8px 8px 0 -4px transparent, -8px 8px 0 -4px transparent, 8px -8px 0 -4px transparent, -8px -8px 0 -4px transparent;
+}
+
+/* theme change: a circle of the new sky grows out of the button */
+html.wiping::view-transition-old(root), html.wiping::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+html.wiping::view-transition-new(root) { z-index: 2; }
+
+/* ---------- Entrance ---------- */
+@keyframes up { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+main > *, .hero > * { animation: up .7s cubic-bezier(.2,.7,.2,1) backwards; }
+main > *:nth-child(2) { animation-delay: .07s; } main > *:nth-child(3) { animation-delay: .14s; } main > *:nth-child(4) { animation-delay: .21s; }
+.grid > .box { animation: up .8s cubic-bezier(.2,.7,.2,1) backwards; }
+.grid > .box:nth-child(1) { animation-delay: .15s; } .grid > .box:nth-child(2) { animation-delay: .25s; } .grid > .box:nth-child(3) { animation-delay: .35s; }
+
+/* ---------- Glow that follows your cursor ---------- */
+.card, .box, .task, .lb, .item { position: relative; }
+.card::before, .box::before, .task::before, .lb::before, .item::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .3s;
+  background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), var(--glow), transparent 70%);
+}
+.card:hover::before, .box:hover::before, .task:hover::before, .lb:hover::before, .item:hover::before { opacity: 1; }
+.box:hover { transform: perspective(900px) translateY(-6px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
+.box .icon { display: inline-block; transition: transform .4s cubic-bezier(.3,1.6,.5,1); }
+.box:hover .icon { transform: scale(1.2) rotate(-6deg); }
+
+/* ---------- Small polish ---------- */
+.btn:active, .pill:active { transform: scale(.97); }
+.day.sel { box-shadow: 0 8px 20px -8px var(--accent); }
+.foot { text-align: center; color: var(--muted); font-size: .82rem; padding: 0 20px 28px; letter-spacing: .02em; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sky-body, .star, .cloud, .brand::before { animation: none !important; }
+  main > *, .hero > *, .grid > .box { animation: none !important; }
+}
