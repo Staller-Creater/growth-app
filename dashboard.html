@@ -92,7 +92,7 @@ document.getElementById('logout').onclick = async () => { await db.auth.signOut(
 // These pages are built in the next steps.
 const toast = document.getElementById('toast');
 document.querySelectorAll('.box').forEach(b => b.onclick = () => {
-  if (['journal.html','tasks.html'].includes(b.dataset.page)) return location.href = b.dataset.page;
+  if (['journal.html','tasks.html','psycho.html'].includes(b.dataset.page)) return location.href = b.dataset.page;
   toast.textContent = b.querySelector('h2').textContent + ' is coming in the next step.';
   toast.classList.add('on'); setTimeout(() => toast.classList.remove('on'), 2200);
 });

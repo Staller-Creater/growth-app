@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daybreak: Psycho-Cybernetics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EAF2EF;--bg2:#F7F3E8;--card:#FFFFFFcc;--ink:#1D3B3A;--muted:#58706E;--accent:#2F8F83;--accent-ink:#fff;--line:#1D3B3A22;--glow:#F4B86055;--sun:#F4B860}
+[data-theme="dark"]{--bg:#0F1A2B;--bg2:#1A2340;--card:#17233Acc;--ink:#E8EEF5;--muted:#9DB0C4;--accent:#6FD3C0;--accent-ink:#0F1A2B;--line:#E8EEF533;--glow:#E9E4C822;--sun:#E9E4C8}
+*{box-sizing:border-box;margin:0}
+body{font-family:Figtree,system-ui,sans-serif;color:var(--ink);background:radial-gradient(900px 500px at 80% -5%,var(--glow),transparent),linear-gradient(160deg,var(--bg) 40%,var(--bg2));min-height:100vh;transition:background .6s,color .4s}
+.top{display:flex;justify-content:space-between;align-items:center;padding:20px clamp(20px,5vw,56px)}
+.brand{font-family:Fraunces,serif;font-weight:700;font-size:1.5rem}
+.right,.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pill,.toggle{border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font:500 .92rem Figtree;border-radius:999px;text-decoration:none;display:inline-block}
+.pill{padding:11px 18px}.pill:hover{border-color:var(--accent)}
+.toggle{width:46px;height:46px;font-size:1.2rem}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+main{max-width:1060px;margin:0 auto;padding:6px clamp(20px,5vw,56px) 90px}
+h1{font-family:Fraunces,serif;font-size:clamp(2rem,5vw,3.2rem);line-height:1.1}
+h2{font-family:Fraunces,serif;font-size:1.3rem}
+.meta{font-size:.9rem;color:var(--muted)}
+.hidden{display:none!important}
+.card{background:var(--card);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:26px;padding:24px}
+.btn{padding:13px 24px;border:0;border-radius:14px;background:var(--accent);color:var(--accent-ink);font:600 1rem Figtree;cursor:pointer;transition:.2s}
+.btn:hover{filter:brightness(1.07);transform:translateY(-1px)}.btn.ghost{background:none;border:1.5px solid var(--line);color:var(--ink)}
+.modes{display:inline-grid;grid-auto-flow:column;gap:4px;background:var(--line);border-radius:14px;padding:4px;margin:4px 0 12px}
+.modes button{padding:10px 20px;border:0;border-radius:11px;background:none;font:600 .95rem Figtree;color:var(--muted);cursor:pointer}
+.modes button[aria-selected="true"]{background:var(--bg);color:var(--ink);box-shadow:0 2px 8px #0002}
+.rd{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+/* hero */
+.hero{display:grid;grid-template-columns:260px 1fr;gap:clamp(20px,5vw,56px);align-items:center;margin:8px 0 30px}
+.orb{width:100%;max-width:260px}
+.ring{transform-box:fill-box;transform-origin:center;animation:spin 60s linear infinite}
+.r2{animation-duration:90s;animation-direction:reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+#figure{transition:filter 1.4s ease}
+.hero p.lead{margin:14px 0 20px;color:var(--muted);line-height:1.6;max-width:50ch}
+.pbar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0 18px;max-width:420px}
+.pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--sun));border-radius:99px;transition:width .8s}
+details.how{margin-bottom:26px}
+details.how summary{cursor:pointer;font-family:Fraunces,serif;font-size:1.15rem;font-weight:700}
+details.how ul{margin:14px 0 0 20px;line-height:1.75;color:var(--muted)}
+/* map */
+.chapters{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:18px}
+.ch{display:grid;gap:12px;align-content:start}
+.ch .num{font-family:Fraunces,serif;font-size:2.6rem;font-weight:700;line-height:1;background:linear-gradient(135deg,var(--accent),var(--sun));-webkit-background-clip:text;background-clip:text;color:transparent}
+.ch h3{font-family:Fraunces,serif;font-size:1.08rem;line-height:1.3}
+.ch.complete{border-color:var(--accent)}
+.dots{display:flex;gap:7px;flex-wrap:wrap}
+.dot{--p:0;width:38px;height:38px;border:0;border-radius:50%;cursor:pointer;position:relative;background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--line) 0);color:var(--ink);font:600 .8rem Figtree;transition:transform .2s}
+.dot::before{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--bg)}
+.dot span{position:relative}
+.dot:hover{transform:scale(1.1)}
+.dot.full{background:var(--accent);color:var(--accent-ink)}.dot.full::before{display:none}
+.dot.now{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--sun);animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 3px var(--bg),0 0 0 9px #0000}}
+/* day */
+.dayhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 18px}
+.idea{border-left:4px solid var(--sun);padding:4px 0 4px 16px;margin:18px 0;color:var(--muted);line-height:1.6}
+ul.list{list-style:none;padding:0;display:grid;gap:12px;margin-top:20px}
+.task{border:1px solid var(--line);border-radius:20px;background:var(--card);transition:border-color .3s}
+.task.open{border-color:var(--accent)}
+.thead{display:flex;align-items:center;gap:14px;padding:16px 18px;cursor:pointer}
+.check{flex:none;width:32px;height:32px;border-radius:50%;border:2px solid var(--muted);background:none;cursor:pointer;position:relative;transition:.25s}
+.check:hover{border-color:var(--accent)}
+.done .check{background:var(--accent);border-color:var(--accent);animation:pop .45s ease}
+.done .check::after{content:"";position:absolute;left:10px;top:4px;width:7px;height:14px;border:solid var(--accent-ink);border-width:0 3px 3px 0;transform:rotate(45deg)}
+@keyframes pop{45%{transform:scale(1.28)}}
+.tt{flex:1}.ttl{font-weight:600;line-height:1.4}
+.done .ttl{text-decoration:line-through;color:var(--muted)}
+.chips{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.chip{font-size:.74rem;color:var(--accent);border:1px solid var(--line);border-radius:99px;padding:2px 10px}
+.chev{color:var(--muted);transition:transform .3s}.open .chev{transform:rotate(180deg)}
+.tbody{display:none;padding:0 18px 18px 64px;line-height:1.65;color:var(--muted);gap:10px}
+.open .tbody{display:grid}
+.tbody b{color:var(--ink)}
+textarea{width:100%;min-height:120px;padding:13px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:1rem/1.6 Figtree;resize:vertical}
+textarea:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 4px var(--glow)}
+/* effects */
+.fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:10}
+.fx span{position:absolute;bottom:-14px;border-radius:50%;opacity:0;animation:rise var(--t) ease-out var(--d) forwards}
+@keyframes rise{0%{opacity:0;transform:translate(0,0) scale(.6)}15%{opacity:.9}100%{opacity:0;transform:translate(var(--dx),-90vh) scale(1.1)}}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:12px 22px;border-radius:14px;opacity:0;pointer-events:none;transition:.4s;z-index:20;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.banner{position:fixed;inset:0;background:#000a;backdrop-filter:blur(6px);display:grid;place-items:center;z-index:30;padding:20px}
+.bcard{background:var(--bg);border-radius:30px;padding:36px 30px;text-align:center;max-width:430px;display:grid;gap:14px;justify-items:center;border:1px solid var(--accent)}
+.bring{width:90px;height:90px;border-radius:50%;border:3px solid var(--sun);box-shadow:0 0 0 0 var(--sun);animation:bloom 2.2s ease-out infinite}
+@keyframes bloom{70%{box-shadow:0 0 0 34px #0000}100%{box-shadow:0 0 0 0 #0000}}
+@media(max-width:760px){.hero{grid-template-columns:1fr;justify-items:center;text-align:center}.hero p.lead{margin-inline:auto}.tbody{padding-left:18px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">Daybreak</div>
+  <div class="right"><a class="pill" href="dashboard.html">Dashboard</a><button class="toggle" id="theme" aria-label="Switch between light and dark mode">🌙</button></div>
+</header>
+
+<main hidden id="app">
+  <section id="mapView">
+    <div class="modes" role="tablist" aria-label="Choose how you follow the program">
+      <button id="mGuided" role="tab" aria-selected="true">Guided plan</button>
+      <button id="mReader" role="tab" aria-selected="false">I read at my own pace</button>
+    </div>
+    <p class="meta" id="modeNote" style="margin-bottom:10px"></p>
+    <div class="hero">
+      <svg class="orb" viewBox="0 0 240 240" aria-hidden="true">
+        <defs><clipPath id="cl"><circle cx="120" cy="120" r="80"/></clipPath></defs>
+        <circle class="ring" cx="120" cy="120" r="114" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="3 10"/>
+        <circle class="ring r2" cx="120" cy="120" r="97" fill="none" stroke="var(--sun)" stroke-width="1.5" stroke-dasharray="14 12"/>
+        <circle cx="120" cy="120" r="80" fill="var(--glow)"/>
+        <g clip-path="url(#cl)"><g id="figure" style="filter:blur(10px)"><circle cx="120" cy="104" r="27" fill="var(--sun)"/><path d="M62 200c4-42 32-58 58-58s54 16 58 58z" fill="var(--sun)"/></g></g>
+      </svg>
+      <div>
+        <h1>Psycho-Cybernetics</h1>
+        <p class="lead">A day-by-day practice plan built from the book's own exercises. As you practice, the picture you hold of yourself comes into focus.</p>
+        <strong id="pct"></strong>
+        <div class="pbar"><i id="pbar"></i></div>
+        <button class="btn" id="goNow"></button>
+      </div>
+    </div>
+
+    <details class="card how" id="howBox">
+      <summary>How to use this program (from the book's preface)</summary>
+      <ul>
+        <li>Practice for at least <b>21 days</b> before you judge anything. Do the exercises even if they feel odd or impractical.</li>
+        <li>During those 21 days, do not argue with the ideas and do not keep measuring your progress.</li>
+        <li>The book is meant to be experienced, not only read. Write your own Key Points and Case History for every chapter.</li>
+        <li>Missed a day? Nothing is lost. Carry on with the first day you have not finished, as if it were a fresh start.</li>
+        <li>Slow reader? Switch to <b>I read at my own pace</b>: you tick each chapter when you finish it, and only its practices are added from that day on.</li>
+        <li>Each day has its own checklist. Tap a task to see exactly how to do it, with an example.</li>
+        <li>The book does not give a daily timetable, so the pacing here is my own plan: one chapter per week, with the key practices continuing for 21 days each, then 3 weeks to make it last. This is a study aid and not a substitute for medical or professional care.</li>
+      </ul>
+    </details>
+    <div class="chapters" id="chapters"></div>
+  </section>
+
+  <section id="dayView" class="hidden">
+    <div class="dayhead">
+      <button class="pill" id="backMap">‹ All days</button>
+      <div class="row"><button class="pill" id="prevDay">‹ Previous</button><button class="pill" id="nextDay">Next ›</button></div>
+    </div>
+    <h1 id="dayTitle"></h1>
+    <p class="meta" id="daySub" style="margin-top:6px"></p>
+    <div class="idea" id="idea"></div>
+    <div class="row" style="justify-content:space-between"><strong id="dayCount"></strong></div>
+    <div class="pbar" style="max-width:none"><i id="dayBar"></i></div>
+    <ul class="list" id="taskList"></ul>
+  </section>
+</main>
+
+<div class="banner hidden" id="banner"><div class="bcard"><div class="bring"></div><h2 id="bT"></h2><p class="meta" id="bP"></p><button class="btn" id="bOk">Continue</button></div></div>
+<div class="toast" id="toast" role="status"></div>
+<div class="fx" id="fx" aria-hidden="true"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
+<script>
+// ---------- Theme ----------
+const root = document.documentElement, themeBtn = document.getElementById('theme');
+function setTheme(t){ root.dataset.theme = t; themeBtn.textContent = t === 'dark' ? '☀️' : '🌙'; try{localStorage.setItem('theme',t)}catch(e){} }
+let st = null; try{st = localStorage.getItem('theme')}catch(e){}
+setTheme(st || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+themeBtn.onclick = () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
+
+const db = supabase.createClient('https://opofvqqafllvhuuztcsr.supabase.co', 'sb_publishable_f4EjmlnEEOln6Wlt5fKuVw_Jk0Nac8j');
+const $ = id => document.getElementById(id);
+const h = (t, p = {}, ...c) => { const e = Object.assign(document.createElement(t), p); e.append(...c); return e; };
+
+// ---------- The program (every task is based on an exercise or instruction in the book) ----------
+const PIC = [
+  `Picture 1: your legs and arms are made of heavy concrete, sinking into the bed. A friend tries to lift your legs and cannot, they are too heavy. Repeat with arms and neck.`,
+  `Picture 2: your body is a loose puppet. Every string at wrists, elbows, shoulders, knees, neck and jaw has gone slack, and you are sprawled limp.`,
+  `Picture 3: your body is made of balloons. Valves open at your feet and the air escapes until your legs lie flat, then your trunk, arms, head and neck.`,
+  `Picture 4: remember a calm, pleasant scene from your past, such as a lake, a fireplace or a beach. Recall small details: the sounds, the warmth, the breeze.`];
+const IMG = {k:'img', t:`Picture yourself as the person you want to be`, len:21,
+  h:`Find a quiet place where nobody will disturb you. Get comfortable, close your eyes, and imagine watching a film of yourself on a big screen. Make it vivid: sights, sounds, objects, even smells. See yourself acting and feeling the way you want to. Do not say "I will act this way tomorrow." Just imagine it now. The book suggests 30 minutes, and the updated edition adds that 5 to 10 minutes already brings results. Daily practice matters most. If your mind wanders, gently bring it back without blaming yourself.`,
+  e:`Shy at gatherings? See yourself walking in, smiling, starting an easy chat, feeling good. Afraid of the dentist? Notice the antiseptic smell and the chair under your hands, and see yourself calm.`};
+const REL = {k:'rel', t:`Relaxation session with mental pictures`, len:21,
+  h:o => `Sit comfortably or lie down. For about 5 minutes, let go of your muscles a little at a time: forehead, jaw, hands, arms, shoulders, legs. Then stop managing your muscles and let a mental picture do the work. The book suggests 30 minutes, and 10 minutes already helps. Good times are on waking and before sleep. If you tend to fall asleep lying down, sit instead. Today: ${PIC[o % 4]}`,
+  e:`Morning, 10 minutes: loosen the face and jaw, then run today's picture slowly, one body part at a time.`};
+const RECALL = {k:'recall', t:`Remember the relaxed feeling, several times today`, len:21,
+  h:`Pause for a moment a few times during the day and recall in detail how relaxation felt: arms, legs, back, neck, face. You can picture yourself limp in an easy chair and say to yourself, "I feel more and more relaxed." The book says this reduces fatigue and helps you handle situations better.`,
+  e:`Before a phone call, at a red light, or while a page loads: 20 seconds, drop your shoulders and recall the feeling.`};
+const PLEAS = {k:'pleas', t:`Call up pleasant ideas and memories`, len:21,
+  h:o => `Treat this like a daily workout for your mind. Sit quietly and bring up good memories and kind, generous feelings. Start with 5 minutes and add about a minute each day, as the inventor Elmer Gates advised. Today: ${5 + o} minutes.`,
+  e:`A happy holiday, a compliment you were proud of, a moment you helped someone. Relive it with feeling.`};
+
+const CH = [
+ {n:1, title:`The Self-Image: Your Key to a Better Life`, idea:`You act like the person you believe yourself to be. Change that inner picture and your behavior follows.`,
+  P:[{k:'win', t:`Remember one small success`, h:`Think of one moment when you did something well and felt glad, however small. Replay it and feel it again. The book says one good memory is enough to start turning things around.`, e:`The day you first tied your shoes, wrote your name, or rode a bike without help.`}]},
+ {n:2, title:`Discovering the Success Mechanism Within You`, idea:`Inside you is a goal-seeking guidance system. Give it a clear target, trust it, and let it correct its course as you move.`,
+  P:[{k:'p1', off:[0], t:`Memorize principle 1: give it a target`, h:`Your inner guidance system needs a goal, imagined as already real. Write it on a card, say it three times, then say it from memory.`, e:`Goal: "I speak calmly in meetings." Picture it as already true.`},
+     {k:'p2', off:[1], t:`Memorize principle 2: think of the end result`, h:`Focus on the result you want. The "how" tends to appear once the goal is clear, so do not demand it first.`, e:`Picture the finished project and stay calm. The next step often shows up on its own.`},
+     {k:'p3', off:[2], t:`Memorize principle 3: mistakes are course corrections`, h:`A guidance system reaches its target by moving, erring and correcting. Do not fear temporary failures.`, e:`A missed shot is information. Adjust your aim and try again.`},
+     {k:'p4', off:[3], t:`Memorize principle 4: learn by trial and error`, h:`After an error, correct your aim in your mind. Then forget the error and remember the successful try so you can copy it.`, e:`Stumbled over a line in a talk? Rehearse it correctly once and replay that version.`},
+     {k:'p5', off:[4], t:`Memorize principle 5: trust it, do not force it`, h:`Let your mechanism work instead of straining to make it work. It operates below your awareness and gives no guarantees in advance.`, e:`Stop checking every hour whether it is "working." Act, then trust.`},
+     {k:'eg', off:[5], t:`Find one example of the mechanism at work`, note:`c2-example`, h:`Look in your own life, or a friend's, for a time something went better once the goal was clear and you stopped forcing it. Write it in the box.`, e:`"I stopped worrying how to find the job, kept picturing the work I wanted, and an idea came."`},
+     {k:'reread', wk:[2,4,6], len:21, t:`Re-read Chapter 2 from start to finish`, h:`The book asks you to read this chapter through at least three times a week during the first 21 days. Read slowly and notice examples from your own life.`, e:`Read it with a pencil and mark one thing you recognize from your own experience.`}]},
+ {n:3, title:`Imagination: The First Key to Your Success Mechanism`, idea:`Your nervous system cannot tell a vividly imagined experience from a real one, so imagination can build new memories.`, P:[IMG]},
+ {n:4, title:`Dehypnotize Yourself from False Beliefs`, idea:`Old beliefs can hold you like a spell. Relaxing and picturing new goals loosens their grip.`, P:[REL]},
+ {n:5, title:`How to Utilize the Power of Rational Thinking`, idea:`Your conscious mind is for judging what is true, choosing goals and paying attention. It is not for forcing results.`,
+  P:[{k:'belief', note:o=>'c5-belief-'+o, t:`Question one belief that holds you back`, h:`Pick one "I can't" belief. Ask: Why do I believe this? Is it a fact or an assumption? Then ask: Is there any rational reason for it? Could I be mistaken? Would I reach the same conclusion about someone else in my situation? Why keep acting as if it is true if there is no good reason? Do not skim these. Wrestle with them, and write your answers.`, e:`"I can't speak in groups." Is that a fact, or a conclusion from one bad experience?`},
+     {k:'want', t:`Decide what you want, not what you do not want`, h:`Write one sentence about what you want, and put your attention on that. Spending your energy on what you do not want is not rational.`, e:`Instead of "I don't want to be nervous," write "I want to speak calmly."`},
+     {k:'ball', t:`Keep your eye on the ball`, h:`For one task today, give it your full attention. Notice what is happening around you and let your automatic mechanism do the rest instead of forcing it.`, e:`While cooking, only cook. While talking to someone, only listen.`}]},
+ {n:6, title:`Relax and Let Your Success Mechanism Work for You`, idea:`Effort and worry jam your inner mechanism. Relaxing, and living in the present day, lets it work.`,
+  P:[RECALL,
+     {k:'t1', off:[0], t:`Do your worrying before, not after`, h:`Before you commit to something, think it through. Once you decide and act, stop worrying and give it your full attention.`, e:`Weigh the risks before signing up. After you sign, put your energy into doing it well.`},
+     {k:'t2', off:[1], t:`Live in day-tight compartments`, h:`Stop, look and listen. Notice what you see, hear and feel right now. Do not carry tomorrow's anxiety or yesterday's mistakes into today.`, e:`Name five things you see and three things you hear, then return to your task.`},
+     {k:'t3', off:[2], t:`Do only one thing at a time`, h:`Today, pick one important task and do only that until it is done or time is up.`, e:`Phone away, one tab open, 25 minutes on one report.`},
+     {k:'t4', off:[3], t:`Sleep on it`, h:`Before bed, hand a problem or idea to your mind and let it work overnight. Keep paper beside the bed to jot down ideas when you wake.`, e:`Write the question on a card, read it, sleep. Note any idea first thing in the morning.`},
+     {k:'t5', off:[4], t:`Relax while you work`, h:`Check your body while you work. Drop your shoulders, ease your jaw, and breathe out slowly.`, e:`Every time you finish an email, relax your hands and face.`}]},
+ {n:7, title:`You Can Acquire the Habit of Happiness`, idea:`Happiness is a habit you can build on purpose, by choosing pleasant thoughts and a goal-oriented attitude.`,
+  P:[{k:'act', t:`Meet problems positively and goal-first`, h:`Form the habit of reacting to threats and problems by moving toward them in an intelligent way, not running away. Practice it in real situations today and in your imagination. See yourself dealing with a problem calmly and aggressively in the good sense.`, e:`A difficult email waiting? Picture yourself replying clearly, then actually reply.`}, PLEAS]},
+ {n:8, title:`Ingredients of the "Success-Type" Personality and How to Acquire Them`, idea:`Small deliberate changes in daily habits reshape how you think, act and feel.`,
+  P:[{k:'shoes', len:22, t:`Change how you put on and tie your shoes`, h:o => o === 0 ? `Today, just notice which shoe you put on first and how you tie it. Starting tomorrow, do it the other way for 21 days.` : `Put on the other shoe first and tie your laces differently. As you do, say: "I am beginning the day in a new and better way." Let this act remind you to change other habits through the day.`, e:`Left shoe first instead of right, with a different lace pattern.`},
+     {k:'eight', len:22, t:`Live the eight daily resolutions`, h:o => o === 0 ? `Read these eight, to start tomorrow: be cheerful; be friendlier; be less critical and more tolerant, reading others' actions in the best light; act as if success is inevitable and you already are the person you want to be; do not let your opinion color facts in a negative way; smile at least three times; stay calm and intelligent whatever happens; ignore negative "facts" you cannot change.` : `Today: be as cheerful as possible; be friendlier; be less critical and place the best interpretation on others; act as if you already are the person you want to be; do not color facts negatively; smile at least three times; react calmly and intelligently; ignore negative facts you cannot change.`, e:`When a coworker is late, think "something probably came up" and smile at three people.`},
+     {k:'fact', t:`Admit one honest fact about yourself`, h:`The book mentions the exercise of admitting to yourself one painful fact each day, because the success-type person is honest with himself. Do it kindly and in the verb form: "I did this," not "I am this."`, e:`"I avoided that call." Not "I am a coward."`},
+     {k:'bold', t:`Act with courage in one little thing`, h:`Do not wait for a big crisis to practice courage. Choose one small bold act today.`, e:`Ask a question in a meeting, say hello first, or make the call you have been putting off.`}]},
+ {n:9, title:`The Failure Mechanism: How to Make It Work for You Instead of Against You`, idea:`Aggression, insecurity, loneliness, resentment and emptiness are ways of reacting that do not work. See them, and aim your energy at goals.`,
+  P:[{k:'frus', t:`Catch frustration when it flares`, h:`When you feel angry or irritated, ask: "What blocked me?" Seeing the cause takes much of the sting away. If someone is rude, tell yourself they probably have nothing against you personally.`, e:`A driver cuts you off. Think: "Maybe his boss yelled at him this morning."`},
+     {k:'valve', t:`Release the steam safely`, h:o => ({0:`Take a long, brisk walk.`,1:`Do push-ups or lift light weights.`,2:`Play a game where you hit or smash something, such as tennis or a punching bag.`,3:`Write an angry letter to the person who frustrated you. Hold nothing back. Then burn it.`}[o % 4] || `Put the energy into working toward a goal.`) + ` The book says the best outlet of all is working toward a goal.`, e:`A 20-minute fast walk after a tense meeting.`},
+     {k:'goal', off:[5], note:'c9-goal', t:`Write one worthwhile goal`, h:`The book says life becomes worthwhile when you have worthwhile goals. Choose one that matters to you, not one chosen to impress others, and write it.`, e:`"Finish my certificate by June because I want to feel capable."`}]},
+ {n:10, title:`How to Remove Emotional Scars, or How to Give Yourself an Emotional Face-Lift`, idea:`You can protect yourself from new emotional hurts and cut out old ones, mostly through forgiveness and a stronger self-image.`,
+  P:[{k:'rules', t:`Practice today's immunity rule`, h:o => [`Be too big to feel threatened. When something stings, remember that people with healthy self-esteem do not take small slights personally.`,`Take a self-reliant, responsible attitude. Do not wait for others to make you feel okay.`,`Relax away emotional hurts. When something hurts, soften your body and breathe before you react.`][o % 3], e:`Someone makes a sarcastic remark. Take a breath, let it pass, and do not reply.`},
+     {k:'forgive', off:[3], note:'c10-forgive', t:`Forgive one old hurt completely`, h:`Name one old grudge. The book says real forgiveness is complete, not pretended, and not repeated or boasted about afterward. Write it, then choose to let it go.`, e:`"I forgive him for what he said. It is finished." Then do not bring it up again.`},
+     {k:'self', off:[4,5,6], t:`Separate your mistakes from your self`, h:`Describe a mistake with a verb ("I failed at...") and not with a label ("I am a failure"). Mistakes are what you do, not who you are.`, e:`"I missed the deadline." Not "I'm hopeless."`}]},
+ {n:11, title:`How to Unlock Your Real Personality`, idea:`Inhibition hides who you really are. Act first and correct as you go, instead of rehearsing and second-guessing.`,
+  P:[{k:'free', len:21, t:`Speak up, improvise, and stop self-criticism`, h:`Do not plan what you will say. Open your mouth and improvise, then correct as you go. Speak a little louder than usual. And when you catch yourself second-guessing what you just said or did, stop it right there.`, e:`In a conversation, answer without rehearsing. Afterward, if you think "I shouldn't have said that," drop it.`},
+     {k:'comp', len:21, t:`Compliment three people sincerely`, h:`Be direct: tell someone you like their idea, work or choice. The book also says that if you are married, say "I love you" to your spouse at least twice a day.`, e:`"Mary, that was great work today."`}]},
+ {n:12, title:`Do-It-Yourself Tranquilizers That Bring Peace of Mind`, idea:`You do not have to answer every fear-bell or hurry-bell. You can let the telephone ring.`,
+  P:[{k:'ring', len:21, t:`Picture yourself letting the telephone ring`, h:`Imagine yourself sitting quietly, composed, letting a phone ring. Then practice not responding in other scenes: someone ranting beside you, a pressured busy day done calmly one task at a time, and situations that upset you in the past. See yourself settled and poised.`, e:`Picture a tense colleague raising their voice while you sit calm and unmoved.`},
+     {k:'carry', len:21, t:`Say "I am letting the telephone ring" to yourself`, h:`Whenever you feel pulled to react to a worry or a pressure, remember the picture and say this to yourself. Carry that calm into the moment.`, e:`A pressure message arrives. Take one breath, say the sentence, and respond only when ready.`}]},
+ {n:13, title:`How to Turn a Crisis into a Creative Opportunity`, idea:`Practice in calm conditions so that you perform well under pressure, and shrink your fears down to their real size.`,
+  P:[{k:'dry', t:`Practice without pressure (dry run)`, h:`Pick something you will face soon and rehearse it in a low-pressure way, like a fire drill, shadow-boxing or dry shooting. Practice it calmly, in imagination and aloud.`, e:`Rehearse a hard conversation alone, then again in your mind, relaxed.`},
+     {k:'worst', t:`Ask: what is the worst that can happen?`, h:`When something worries you, look straight at the worst possibility. Give yourself sound reasons why it would not matter as much as you fear. Repeat if needed until the worry shrinks.`, e:`"If I fail this test, I can retake it. It would not end my life."`},
+     {k:'excite', off:[3,4,5], t:`Call nervous energy excitement`, h:`Do not mistake excitement for fear. Keep your goal in mind and use that energy for the task.`, e:`Before a talk, say: "This energy is here to help me."`}]},
+ {n:14, title:`How to Get That Winning Feeling`, idea:`Success feelings recorded in your brain can be replayed. Worry can be replaced with pleasant pictures.`,
+  P:[{k:'replay', t:`Replay a success and its winning feeling`, h:`Recall a time you succeeded at anything and felt satisfied. Feel it again, then bring that feeling to a task you are about to do today.`, e:`Remember winning a small contest, then walk into a meeting with that feeling.`},
+     {k:'sub', t:`Replace worry with a pleasant picture`, h:`Each time you notice yourself worrying, treat it as a signal: immediately fill your mind with a pleasant picture from your past or something you look forward to. Do not fight the worry. Replace it.`, e:`Worrying about tomorrow? Switch to the memory of a calm afternoon by the water.`},
+     {k:'grad', off:[2], t:`Start easy and grow gradually`, h:`Pick a goal and begin with an easy version you can succeed at. Increase the difficulty over time. The book quotes "passion and gradualness."`, e:`Run for 5 minutes today, not 40.`}]},
+ {n:15, title:`More Years of Life and More Life in Your Years`, idea:`A purpose, activity and a healthy self-image support vitality. Develop a "nostalgia for the future."`,
+  P:[{k:'active', t:`Do something active and creative`, h:`Activity means life. Do something physical or creative that you enjoy, however small.`, e:`A 15-minute walk, drawing, cooking something new, gardening.`},
+     {k:'future', off:[1,3,5], note:o=>'c15-future-'+o, t:`Create a need for more life`, h:`The book advises a "nostalgia for the future." Write one thing you look forward to doing, building or learning.`, e:`"In six months I want to play one full song on the guitar."`},
+     {k:'limit', off:[4], note:'c15-limit', t:`Question a limit you place on your life`, h:`Write one limit you accept about your age, health or abilities. Apply the Chapter 5 questions: is it truly a fact?`, e:`"I'm too old to learn this." Would I say that about another person?`}]},
+ {n:16, start:106, title:`Making It Last`, idea:`Building a healthy self-image is a lifelong job. For three more weeks, keep the practices that matter most.`, integ:true,
+  P:[{...IMG, k:'iimg', len:21},{...REL, k:'irel', len:21},{...RECALL, k:'irec', len:21},{...PLEAS, k:'ipl', len:21},
+     {k:'ire', wk:[6], len:21, t:`Re-read one chapter that helped you`, h:`Choose the chapter that helped you most and read it again, this time with your own Key Points beside you.`, e:`Re-read Chapter 3, then do your imagination session.`},
+     {k:'keep', off:[20], len:21, note:'final-keep', t:`Choose the practices you will keep for life`, h:`Write which practices you will continue and when you will do them each day.`, e:`"Morning: 10 minutes of imagination. Evening: relaxation picture."`}]}
+];
+const READ = [
+  {k:'r1', off:[0], kind:'Read', t:c=>`Read the first half of Chapter ${c.n}`, h:`Read slowly with a pencil. Mark ideas that stand out, and any story that reminds you of your own life.`, e:`Put a star by a story you will use for your Case History.`},
+  {k:'r2', off:[1], kind:'Read', t:c=>`Read the second half of Chapter ${c.n}`, h:`Finish the chapter at the same relaxed pace. Do not argue with the ideas. Read it as an experiment.`, e:`Stop after each section and say its main point in one line.`},
+  {k:'key', off:[2], kind:'Write', note:c=>`c${c.n}-key`, t:c=>`Write your Key Points for Chapter ${c.n}`, h:`The book gives no summaries. It asks you to jot down the five points that matter most to you, in your own words, because you remember better what you analyze yourself.`, e:`"1. My self-image decides what I can do. 2. It can be changed."`},
+  {k:'case', off:[3], kind:'Write', note:c=>`c${c.n}-case`, t:c=>`Write your Case History for Chapter ${c.n}`, h:`Write about an experience from your own past that this chapter's ideas explain.`, e:`"I froze during my first speech because I saw myself as a bad speaker."`},
+  {k:'rk', off:[4], kind:'Read', t:()=>`Re-read your Key Points`, h:`Read the points you wrote earlier. Let them sink in.`, e:`Read them aloud once, slowly.`},
+  {k:'rc', off:[6], kind:'Read', t:()=>`Re-read your Case History`, h:`Read your story again and notice how the chapter's idea fits it.`, e:`Notice one new detail you missed the first time.`}
+];
+
+// ---------- Build tasks ----------
+const TOTAL = 126;
+CH.forEach(c => c.start = c.start || (c.n - 1) * 7 + 1);
+const READ_R = ['key', 'case', 'rk', 'rc'].map((k, i) => ({...READ.find(r => r.k === k), off: [[0], [1], [3], [5]][i], gen: true}));
+function expand(c, o, p, from){
+  const len = p.len || 7;
+  if (o < 0 || o >= len) return null;
+  if (p.off && !p.off.includes(o)) return null;
+  if (p.wk && !p.wk.includes(o % 7)) return null;
+  const f = v => typeof v === 'function' ? v(p.gen ? c : o) : v;
+  return {id: c.n + '.' + p.k, chapter: c, from, kind: p.kind || 'Practice', t: f(p.t), h: f(p.h), e: f(p.e),
+    note: p.note ? (typeof p.note === 'function' ? p.note(p.gen ? c : o) : p.note) : null};
+}
+const DAYS = [];
+for (let d = 1; d <= TOTAL; d++){
+  const cur = CH.filter(c => c.start <= d).pop(), tasks = [];
+  [...CH].filter(c => c.start <= d).reverse().forEach(c => {
+    const list = c.integ ? c.P : [...READ.map(r => ({...r, gen: true})), ...c.P];
+    list.forEach(p => { const t = expand(c, d - c.start, p, c === cur ? null : c.n); if (t) tasks.push(t); });
+  });
+  DAYS.push({day: d, chapter: cur, tasks});
+}
+const REST = {id: 'rest', chapter: null, from: null, kind: 'Rest', note: null, t: `Rest day: nothing scheduled`,
+  h: `You have no practices today. Read your next chapter at your own pace. When you finish it, tick it in the "Chapters I have read" list on the main page, and its practices will start from your current day. Tick this task to finish the day.`,
+  e: `Read a few pages, then come back and tick the chapter when you are done.`};
+const spanOf = c => Math.max(7, ...c.P.map(p => p.len || 7));
+
+// ---------- State ----------
+let user, done = new Set(), notes = {}, curDay = 1, mode = 'guided', reads = {};
+function readerTasks(d){
+  const tasks = [];
+  Object.keys(reads).map(Number).sort((a, b) => reads[b] - reads[a] || b - a).forEach(n => {
+    const c = CH.find(x => x.n === n); if (!c) return;
+    [...READ_R, ...c.P].forEach(p => { const t = expand(c, d - reads[n], p, c.n); if (t) tasks.push(t); });
+  });
+  return tasks.length ? tasks : [REST];
+}
+const tasksOf = d => mode === 'reader' ? readerTasks(d) : DAYS[d - 1].tasks;
+const key = (d, t) => (mode === 'reader' ? 'R' : '') + d + ':' + t.id;
+const dayStat = d => { const L = tasksOf(d); return [L.filter(t => done.has(key(d, t))).length, L.length]; };
+const isFull = d => { const [n, t] = dayStat(d); return t > 0 && n === t; };
+const blockDays = c => c.integ ? Array.from({length: 21}, (_, i) => c.start + i) : Array.from({length: 7}, (_, i) => c.start + i);
+const readerDays = c => Array.from({length: spanOf(c)}, (_, i) => reads[c.n] + i);
+const readerDone = c => reads[c.n] != null && readerDays(c).every(isFull);
+function pointer(){ if (mode === 'reader'){ let d = 1; while (d < 3000 && isFull(d)) d++; return d; }
+  for (let d = 1; d <= TOTAL; d++) if (!isFull(d)) return d; return TOTAL; }
+let toastT; const flash = t => { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 3200); };
+function explain(e){ return (e.code === '42P01' || e.code === '42501') ? 'The program tables are not set up yet. Run the SQL step in Supabase first.' : (e.message || 'Something went wrong.'); }
+
+// ---------- Map ----------
+function dotsFor(days, now){
+  return h('div', {className: 'dots'}, ...days.map(d => {
+    const [n, t] = dayStat(d), f = n === t && t > 0;
+    const b = h('button', {type: 'button', className: 'dot' + (f ? ' full' : '') + (d === now ? ' now' : ''), 'aria-label': 'Day ' + d, onclick: () => openDay(d)}, h('span', {}, String(d)));
+    b.style.setProperty('--p', t ? n / t * 100 : 0); return b; }));
+}
+async function saveMode(m){
+  mode = m; renderMap();
+  const {error} = await db.from('pc_settings').upsert({user_id: user.id, mode: m});
+  if (error) flash(explain(error));
+}
+$('mGuided').onclick = () => mode !== 'guided' && saveMode('guided');
+$('mReader').onclick = () => mode !== 'reader' && saveMode('reader');
+async function markRead(c){
+  const s = pointer(); reads[c.n] = s; renderMap();
+  const {error} = await db.from('pc_reads').upsert({user_id: user.id, chapter: c.n, start_day: s});
+  if (error){ delete reads[c.n]; renderMap(); return flash(explain(error)); }
+  flash('Chapter ' + c.n + ' added. Its practices start on Day ' + s + '.');
+}
+async function unmarkRead(c){
+  if (!confirm('Remove Chapter ' + c.n + '? Its practices will disappear from your days.')) return;
+  const old = reads[c.n]; delete reads[c.n]; renderMap();
+  const {error} = await db.from('pc_reads').delete().eq('chapter', c.n);
+  if (error){ reads[c.n] = old; renderMap(); flash(explain(error)); }
+}
+function renderMap(){
+  const R = mode === 'reader', now = pointer(), box = $('chapters'); box.textContent = '';
+  $('mGuided').setAttribute('aria-selected', !R); $('mReader').setAttribute('aria-selected', R);
+  $('modeNote').textContent = R ? 'Tick each chapter when you finish reading it. Its practices start on your current day and run forward. Days with nothing to practice are rest days.'
+    : 'A fixed plan: one chapter a week, with the key practices continuing for 21 days each.';
+  let full, total, pct;
+  if (R){
+    const real = CH.filter(c => !c.integ), nRead = real.filter(c => reads[c.n] != null).length; full = real.filter(readerDone).length; total = 15;
+    pct = Math.round(full / total * 100);
+    $('pct').textContent = nRead + ' of 15 chapters read  ·  ' + full + ' complete';
+    $('goNow').textContent = 'Continue with Day ' + now;
+  } else {
+    full = DAYS.filter(x => isFull(x.day)).length; total = TOTAL; pct = Math.round(full / total * 100);
+    $('pct').textContent = full + ' of ' + TOTAL + ' days complete (' + pct + '%)';
+    $('goNow').textContent = full === TOTAL ? 'Open Day ' + TOTAL : (full ? 'Continue with Day ' + now : 'Begin Day 1');
+  }
+  $('pbar').style.width = pct + '%'; $('figure').style.filter = 'blur(' + (10 * (1 - full / total)).toFixed(1) + 'px)';
+  $('goNow').onclick = () => openDay(now);
+  if (R) box.append(h('h2', {style: 'grid-column:1/-1'}, 'Chapters I have read'));
+  CH.filter(c => !R || !c.integ).forEach(c => {
+    if (!R){
+      const days = blockDays(c), complete = days.every(isFull);
+      box.append(h('div', {className: 'card ch' + (complete ? ' complete' : ''), style: c.integ ? 'grid-column:1/-1' : ''},
+        h('div', {className: 'num'}, c.integ ? '∞' : String(c.n)), h('h3', {}, c.title), h('p', {className: 'meta'}, c.idea),
+        h('div', {className: 'meta'}, 'Days ' + days[0] + ' to ' + days[days.length - 1] + (complete ? '  ·  Complete' : '')), dotsFor(days, now)));
+      return;
+    }
+    const isRead = reads[c.n] != null, comp = isRead && readerDone(c);
+    box.append(h('div', {className: 'card ch' + (comp ? ' complete' : '')},
+      h('div', {className: 'num'}, String(c.n)), h('h3', {}, c.title), h('p', {className: 'meta'}, c.idea),
+      isRead ? h('div', {className: 'meta'}, 'Practices from Day ' + reads[c.n] + ' to Day ' + (reads[c.n] + spanOf(c) - 1) + (comp ? '  ·  Complete' : '')) : h('div', {className: 'meta'}, 'Not read yet. Its practices start when you tick it.'),
+      ...(isRead ? [dotsFor(readerDays(c), now)] : []),
+      h('div', {className: 'rd'}, isRead ? h('button', {className: 'btn ghost', type: 'button', onclick: () => unmarkRead(c)}, 'Undo') : h('button', {className: 'btn', type: 'button', onclick: () => markRead(c)}, 'I have finished reading this'))));
+  });
+}
+
+// ---------- Day ----------
+function openDay(d){
+  const max = mode === 'reader' ? pointer() + 13 : TOTAL;
+  curDay = Math.max(1, Math.min(max, d)); const L = tasksOf(curDay);
+  $('mapView').classList.add('hidden'); $('dayView').classList.remove('hidden'); scrollTo(0, 0);
+  $('dayTitle').textContent = 'Day ' + curDay;
+  if (mode === 'reader'){
+    const ns = [...new Set(L.map(t => t.chapter && t.chapter.n).filter(Boolean))];
+    $('daySub').textContent = ns.length ? 'Practicing from Chapter ' + ns.join(', ') : 'Reader-paced mode';
+    $('idea').textContent = 'Only the chapters you have read are practiced. Finish a chapter, tick it on the main page, and its practices join your days.';
+  } else {
+    const c = DAYS[curDay - 1].chapter;
+    $('daySub').textContent = c.integ ? c.title + ' (lifelong practice)' : 'Chapter ' + c.n + ': ' + c.title; $('idea').textContent = c.idea;
+  }
+  $('prevDay').disabled = curDay === 1; $('nextDay').disabled = curDay >= max;
+  const ul = $('taskList'); ul.textContent = '';
+  L.forEach((t, i) => ul.append(taskCard(curDay, t, i === 0)));
+  stats();
+}
+function stats(){ const [n, t] = dayStat(curDay); $('dayCount').textContent = n + ' of ' + t + ' done'; $('dayBar').style.width = t ? n / t * 100 + '%' : '0'; }
+let noteTimer = {};
+function taskCard(d, t, open){
+  const li = h('li', {className: 'task' + (done.has(key(d, t)) ? ' done' : '') + (open ? ' open' : '')});
+  const chk = h('button', {className: 'check', type: 'button', 'aria-label': 'Mark task done', onclick: e => { e.stopPropagation(); toggle(d, t, li); }});
+  const chips = h('div', {className: 'chips'}, h('span', {className: 'chip'}, t.kind),
+    ...(t.from ? [h('span', {className: 'chip'}, (mode === 'reader' ? 'Chapter ' : 'Continuing from Chapter ') + t.from)] : []));
+  li.append(h('div', {className: 'thead', onclick: () => li.classList.toggle('open')}, chk, h('div', {className: 'tt'}, h('div', {className: 'ttl'}, t.t), chips), h('span', {className: 'chev'}, '⌄')));
+  const body = h('div', {className: 'tbody'}, h('div', {}, h('b', {}, 'How to do it. '), t.h), h('div', {}, h('b', {}, 'Example. '), t.e));
+  if (t.note){
+    const ta = h('textarea', {placeholder: 'Write here. It saves automatically.', value: notes[t.note] || ''}), st = h('span', {className: 'meta'});
+    ta.oninput = () => { st.textContent = 'Writing...'; clearTimeout(noteTimer[t.note]); noteTimer[t.note] = setTimeout(async () => {
+      const {error} = await db.from('pc_notes').upsert({user_id: user.id, note_key: t.note, content: ta.value, updated_at: new Date().toISOString()});
+      if (error) st.textContent = explain(error); else { notes[t.note] = ta.value; st.textContent = 'Saved.'; } }, 1000); };
+    body.append(ta, st);
+  }
+  li.append(body); return li;
+}
+
+// ---------- Ticking + celebrations ----------
+function sparkle(n){
+  const fx = $('fx'), cols = ['var(--accent)', 'var(--sun)'];
+  for (let i = 0; i < n; i++){ const s = h('span'), z = 6 + Math.random() * 12;
+    s.style.cssText = `left:${Math.random() * 100}%;width:${z}px;height:${z}px;background:${cols[i % 2]};--dx:${(Math.random() - .5) * 220}px;--t:${2 + Math.random() * 2}s;--d:${Math.random() * .7}s`; fx.append(s); }
+  setTimeout(() => fx.textContent = '', 5200);
+}
+function banner(t, p){ $('bT').textContent = t; $('bP').textContent = p; $('banner').classList.remove('hidden'); }
+$('bOk').onclick = () => $('banner').classList.add('hidden');
+async function toggle(d, t, li){
+  const k = key(d, t), was = done.has(k);
+  was ? done.delete(k) : done.add(k); li.classList.toggle('done', !was); stats();
+  const {error} = was ? await db.from('pc_progress').delete().eq('task_key', k) : await db.from('pc_progress').insert({user_id: user.id, task_key: k});
+  if (error){ was ? done.add(k) : done.delete(k); li.classList.toggle('done', was); stats(); return flash(explain(error)); }
+  if (was || !isFull(d)) return;
+  if (mode === 'reader'){
+    if (tasksOf(d)[0] === REST || tasksOf(d)[0].id === 'rest') return flash('Day ' + d + ' passed. Keep reading at your own pace.');
+    const real = CH.filter(c => !c.integ), c = real.find(x => reads[x.n] != null && d >= reads[x.n] && d < reads[x.n] + spanOf(x) && readerDone(x));
+    if (real.every(readerDone)){ sparkle(120); banner('You completed the whole book', 'All 15 chapters read and practiced. Keep your favorite practices going for life.'); }
+    else if (c){ sparkle(90); banner('Chapter ' + c.n + ' complete', c.title); }
+    else { sparkle(34); flash('Day ' + d + ' complete. Beautiful work.'); }
+    return;
+  }
+  const c = DAYS[d - 1].chapter, all = DAYS.every(x => isFull(x.day));
+  if (all){ sparkle(120); banner('You completed the whole program', 'Every day is done. The book says building a healthy self-image continues for a lifetime, so keep your favorite practices going.'); }
+  else if (blockDays(c).every(isFull)){ sparkle(90); banner(c.integ ? 'Making It Last: complete' : 'Chapter ' + c.n + ' complete', c.integ ? 'Three weeks of lifelong practice, done.' : c.title); }
+  else { sparkle(34); flash('Day ' + d + ' complete. Beautiful work.'); }
+}
+
+// ---------- Navigation + start ----------
+$('backMap').onclick = () => { $('dayView').classList.add('hidden'); $('mapView').classList.remove('hidden'); renderMap(); };
+$('prevDay').onclick = () => openDay(curDay - 1); $('nextDay').onclick = () => openDay(curDay + 1);
+(async () => {
+  const {data} = await db.auth.getSession();
+  if (!data.session) return location.replace('index.html');
+  user = data.session.user;
+  const [pr, nt, se, rd] = await Promise.all([db.from('pc_progress').select('task_key'), db.from('pc_notes').select('note_key,content'),
+    db.from('pc_settings').select('mode').maybeSingle(), db.from('pc_reads').select('chapter,start_day')]);
+  if (pr.error) flash(explain(pr.error));
+  (pr.data || []).forEach(r => done.add(r.task_key)); (nt.data || []).forEach(r => notes[r.note_key] = r.content);
+  (rd.data || []).forEach(r => reads[r.chapter] = r.start_day);
+  if (se.data && se.data.mode === 'reader') mode = 'reader';
+  $('app').hidden = false; renderMap();
+})();
+</script>
+</body>
+</html>
