@@ -32,6 +32,7 @@ h1{font-family:Fraunces,serif;font-size:clamp(2rem,4.5vw,3.2rem);line-height:1.1
 .box h2{font-family:Fraunces,serif;font-size:1.5rem}
 .box p{color:var(--muted);line-height:1.5}
 .tag{margin-top:auto;font-size:.88rem;color:var(--accent);font-weight:600}
+.note{margin-top:22px;padding:14px 18px;border-radius:18px;border:1px solid var(--accent);background:var(--glow);line-height:1.5;overflow-wrap:anywhere}
 .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:14px;opacity:0;pointer-events:none;transition:.3s}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -44,6 +45,7 @@ h1{font-family:Fraunces,serif;font-size:clamp(2rem,4.5vw,3.2rem);line-height:1.1
   <div class="brand">Daybreak</div>
   <div class="right">
     <a class="pill me" href="profile.html"><img id="meImg" alt="" hidden><span id="meName">Profile</span></a>
+    <a class="pill" id="adminLink" href="admin.html" style="display:none">Admin</a>
     <button class="pill" id="logout">Log out</button>
     <button class="toggle" id="theme" aria-label="Switch between light and dark mode">🌙</button>
   </div>
@@ -52,6 +54,7 @@ h1{font-family:Fraunces,serif;font-size:clamp(2rem,4.5vw,3.2rem);line-height:1.1
 <main hidden id="app">
   <h1 id="hello">Hello</h1>
   <p class="sub">Where would you like to start?</p>
+  <div class="note" id="note" style="display:none"></div>
   <div class="grid">
     <button class="box" data-page="journal.html"><span class="icon">📖</span><h2>Journal</h2><p>Write freely and look back on your days.</p><span class="tag">Open</span></button>
     <button class="box" data-page="tasks.html"><span class="icon">✅</span><h2>Tasks</h2><p>Daily and weekly checklists that reset for you.</p><span class="tag">Open</span></button>
@@ -88,7 +91,15 @@ db.auth.getSession().then(async ({data}) => {
   document.getElementById('hello').textContent = part + ', ' + name + '.';
   document.getElementById('app').hidden = false;
   loadStats();
+  loadExtras();
 });
+
+// Message from the admin, and the Admin link (only shown to listed admins)
+async function loadExtras(){
+  try { const a = await db.from('announcement').select('message,active').maybeSingle();
+    if (a.data && a.data.active && a.data.message){ const n = document.getElementById('note'); n.textContent = a.data.message; n.style.display = 'block'; } } catch (e) {}
+  try { const c = await db.rpc('is_admin_candidate'); if (c.data === true) document.getElementById('adminLink').style.display = ''; } catch (e) {}
+}
 
 // Live status on the boxes
 async function loadStats(){
