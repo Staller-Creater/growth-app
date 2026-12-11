@@ -2,6 +2,8 @@
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
+<script>if (top !== self) { top.location = self.location; }</script>
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Daybreak: Tasks</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -159,7 +161,7 @@ dialog form{display:grid;gap:14px}
 <div class="toast" id="toast" role="status"></div>
 <div class="fx" id="fx" aria-hidden="true"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
+<script src="supabase.js"></script>
 <script>
 // ---------- Theme ----------
 const root = document.documentElement, themeBtn = document.getElementById('theme');

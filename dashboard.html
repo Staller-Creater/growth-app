@@ -2,6 +2,8 @@
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
+<script>if (top !== self) { top.location = self.location; }</script>
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Daybreak: Your day</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -63,7 +65,7 @@ h1{font-family:Fraunces,serif;font-size:clamp(2rem,4.5vw,3.2rem);line-height:1.1
 </main>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
+<script src="supabase.js"></script>
 <script>
 const root = document.documentElement, themeBtn = document.getElementById('theme');
 function setTheme(t){ root.dataset.theme = t; themeBtn.textContent = t === 'dark' ? '☀️' : '🌙'; try{localStorage.setItem('theme',t)}catch(e){} }

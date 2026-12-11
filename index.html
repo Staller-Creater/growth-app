@@ -2,6 +2,8 @@
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
+<script>if (top !== self) { top.location = self.location; }</script>
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Daybreak</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -120,7 +122,7 @@ input:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 4px var(--glow
   </section>
 </main>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
+<script src="supabase.js"></script>
 <script>
 // ---- Light / dark mode (remembers your choice) ----
 const root = document.documentElement, themeBtn = document.getElementById('theme');

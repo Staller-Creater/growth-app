@@ -2,7 +2,9 @@
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://opofvqqafllvhuuztcsr.supabase.co; connect-src https://opofvqqafllvhuuztcsr.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'">
+<script>if (top !== self) { top.location = self.location; }</script>
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' file:; style-src 'self' 'unsafe-inline' file: https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://opofvqqafllvhuuztcsr.supabase.co; connect-src https://opofvqqafllvhuuztcsr.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Daybreak: Admin</title>
@@ -118,7 +120,7 @@ dialog form{display:grid;gap:14px}
 </form></dialog>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
+<script src="supabase.js"></script>
 <script>
 const root = document.documentElement, themeBtn = document.getElementById('theme');
 function setTheme(t){ root.dataset.theme = t; themeBtn.textContent = t === 'dark' ? '☀️' : '🌙'; try{localStorage.setItem('theme',t)}catch(e){} }
