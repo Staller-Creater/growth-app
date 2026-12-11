@@ -1,4 +1,6 @@
 /* Daybreak shared design layer. Loaded by every page after its own styles. */
+:root { --sun: #F4B860; }
+[data-theme="dark"] { --sun: #E9E4C8; }
 @view-transition { navigation: auto; }
 html { scroll-behavior: smooth; overflow-x: clip; }
 html[data-theme="dark"] { color-scheme: dark; }
@@ -11,7 +13,7 @@ body { overflow-x: clip; }
 .sky-body {
   position: absolute; width: clamp(90px, 14vw, 150px); aspect-ratio: 1; border-radius: 50%;
   background: radial-gradient(circle at 38% 36%, #FFE9B0, var(--sun) 62%, #E79A3C);
-  box-shadow: 0 0 90px 36px var(--glow); opacity: .55;
+  box-shadow: 0 0 90px 36px var(--glow); opacity: .85;
   transition: left 40s linear, top 40s linear, opacity 1.2s, background 1s, box-shadow 1s;
 }
 html[data-theme="dark"] .sky-body {
@@ -75,8 +77,6 @@ main > *:nth-child(2) { animation-delay: .07s; } main > *:nth-child(3) { animati
 }
 .card:hover::before, .box:hover::before, .task:hover::before, .lb:hover::before, .item:hover::before { opacity: 1; }
 .box:hover { transform: perspective(900px) translateY(-6px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
-.box .icon { display: inline-block; transition: transform .4s cubic-bezier(.3,1.6,.5,1); }
-.box:hover .icon { transform: scale(1.2) rotate(-6deg); }
 
 /* ---------- Small polish ---------- */
 .btn:active, .pill:active { transform: scale(.97); }

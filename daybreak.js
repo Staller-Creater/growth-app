@@ -40,7 +40,7 @@
     const p = Math.min(1, Math.max(0, dark ? ((t - 18 + 24) % 24) / 12 : (t - 6) / 14));
     body.style.left = (6 + 80 * p) + '%';
     body.style.top = (86 - 64 * Math.sin(Math.PI * p)) + 'px';
-    body.style.opacity = p <= 0 || p >= 1 ? .22 : .55;
+    body.style.opacity = p <= 0 || p >= 1 ? .5 : .85;
   }
   place(); setInterval(place, 60000);
   new MutationObserver(() => { syncMeta(); place(); }).observe(root, {attributes: true, attributeFilter: ['data-theme']});
