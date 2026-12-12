@@ -107,7 +107,7 @@ textarea:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 4px var(--g
 <body>
 <header class="top">
   <div class="brand">Daybreak</div>
-  <div class="right"><a class="pill" href="dashboard.html">Dashboard</a><button class="toggle" id="theme" aria-label="Switch between light and dark mode">🌙</button></div>
+  <div class="right"><a class="pill" href="dashboard.html">Dashboard</a><span data-bell="psycho"></span><button class="toggle" id="theme" aria-label="Switch between light and dark mode">🌙</button></div>
 </header>
 
 <main hidden id="app">
@@ -168,6 +168,7 @@ textarea:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 4px var(--g
 <div class="fx" id="fx" aria-hidden="true"></div>
 
 <script src="supabase.js"></script>
+<script src="notify.js"></script>
 <script>
 // ---------- Theme ----------
 const root = document.documentElement, themeBtn = document.getElementById('theme');
@@ -177,6 +178,7 @@ setTheme(st || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'l
 themeBtn.onclick = () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
 
 const db = supabase.createClient('https://opofvqqafllvhuuztcsr.supabase.co', 'sb_publishable_f4EjmlnEEOln6Wlt5fKuVw_Jk0Nac8j');
+Notify.init(db);
 const $ = id => document.getElementById(id);
 const h = (t, p = {}, ...c) => { const e = Object.assign(document.createElement(t), p); e.append(...c); return e; };
 

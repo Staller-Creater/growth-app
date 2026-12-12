@@ -104,7 +104,7 @@ dialog form{display:grid;gap:14px}
 <body>
 <header class="top">
   <div class="brand">Daybreak</div>
-  <div class="right"><a class="pill" href="dashboard.html">Dashboard</a><button class="toggle" id="theme" aria-label="Switch between light and dark mode">🌙</button></div>
+  <div class="right"><a class="pill" href="dashboard.html">Dashboard</a><span data-bell="tasks"></span><button class="toggle" id="theme" aria-label="Switch between light and dark mode">🌙</button></div>
 </header>
 
 <main hidden id="app">
@@ -168,6 +168,7 @@ dialog form{display:grid;gap:14px}
 <div class="fx" id="fx" aria-hidden="true"></div>
 
 <script src="supabase.js"></script>
+<script src="notify.js"></script>
 <script>
 // ---------- Theme ----------
 const root = document.documentElement, themeBtn = document.getElementById('theme');
@@ -178,6 +179,7 @@ themeBtn.onclick = () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dar
 
 // ---------- Helpers ----------
 const db = supabase.createClient('https://opofvqqafllvhuuztcsr.supabase.co', 'sb_publishable_f4EjmlnEEOln6Wlt5fKuVw_Jk0Nac8j');
+Notify.init(db);
 const $ = id => document.getElementById(id);
 const h = (t, p = {}, ...c) => { const e = Object.assign(document.createElement(t), p); e.append(...c); return e; };
 const pad = n => String(n).padStart(2, '0');
@@ -284,7 +286,7 @@ function renderList(){
     const li = h('li', {className: 'task' + (isDone(t, selected) ? ' done' : '')});
     li.append(h('button', {className: 'check', type: 'button', 'aria-label': 'Mark done', onclick: () => toggle(t, li)}),
       h('span', {className: 'ttl'}, t.title), ...(badge(t) ? [h('span', {className: 'badge'}, badge(t))] : []),
-      h('button', {className: 'edit', type: 'button', 'aria-label': 'Edit task', textContent: '✎', onclick: () => openEdit(t)}));
+      Notify.bell({kind: 'task', taskId: t.id, label: t.title, compact: true}), h('button', {className: 'edit', type: 'button', 'aria-label': 'Edit task', textContent: '✎', onclick: () => openEdit(t)}));
     L.append(li);
   });
 }

@@ -35,6 +35,8 @@ h1{font-family:Fraunces,serif;font-size:clamp(2rem,4.5vw,3.2rem);line-height:1.1
 .box p{color:var(--muted);line-height:1.5}
 .tag{margin-top:auto;font-size:.88rem;color:var(--accent);font-weight:600}
 .note{margin-top:22px;padding:14px 18px;border-radius:18px;border:1px solid var(--accent);background:var(--glow);line-height:1.5;overflow-wrap:anywhere}
+.boxbell{position:absolute;top:14px;right:14px;z-index:2}
+.box h2{padding-right:48px}
 .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:14px;opacity:0;pointer-events:none;transition:.3s}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -64,14 +66,15 @@ h1{font-family:Fraunces,serif;font-size:clamp(2rem,4.5vw,3.2rem);line-height:1.1
   <p class="sub">Where would you like to start?</p>
   <div class="note" id="note" style="display:none"></div>
   <div class="grid">
-    <button class="box" data-page="journal.html"><span class="icon">📖</span><h2>Journal</h2><p>Write freely and look back on your days.</p><span class="tag">Open</span></button>
-    <button class="box" data-page="tasks.html"><span class="icon">✅</span><h2>Tasks</h2><p>Daily and weekly checklists that reset for you.</p><span class="tag">Open</span></button>
-    <button class="box" data-page="psycho.html"><span class="icon">🧭</span><h2>Psycho-Cybernetics</h2><p>Every chapter's exercises, one day at a time.</p><span class="tag">Open</span></button>
+    <div class="box" role="link" tabindex="0" data-page="journal.html"><span class="boxbell" data-bell="journal"></span><span class="icon">📖</span><h2>Journal</h2><p>Write freely and look back on your days.</p><span class="tag">Open</span></div>
+    <div class="box" role="link" tabindex="0" data-page="tasks.html"><span class="boxbell" data-bell="tasks"></span><span class="icon">✅</span><h2>Tasks</h2><p>Daily and weekly checklists that reset for you.</p><span class="tag">Open</span></div>
+    <div class="box" role="link" tabindex="0" data-page="psycho.html"><span class="boxbell" data-bell="psycho"></span><span class="icon">🧭</span><h2>Psycho-Cybernetics</h2><p>Every chapter's exercises, one day at a time.</p><span class="tag">Open</span></div>
   </div>
 </main>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="supabase.js"></script>
+<script src="notify.js"></script>
 <script>
 const root = document.documentElement, themeBtn = document.getElementById('theme');
 function setTheme(t){ root.dataset.theme = t; themeBtn.textContent = t === 'dark' ? '☀️' : '🌙'; try{localStorage.setItem('theme',t)}catch(e){} }
@@ -80,6 +83,7 @@ setTheme(saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' :
 themeBtn.onclick = () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
 
 const db = supabase.createClient('https://opofvqqafllvhuuztcsr.supabase.co', 'sb_publishable_f4EjmlnEEOln6Wlt5fKuVw_Jk0Nac8j');
+Notify.init(db);
 
 // Only logged-in people can see this page.
 db.auth.getSession().then(async ({data}) => {
@@ -131,7 +135,7 @@ async function loadStats(){
   } catch (e) {}
 }
 
-document.getElementById('logout').onclick = async () => { await db.auth.signOut(); location.replace('index.html'); };
+document.getElementById('logout').onclick = async () => { try { await Notify.dropDevice(); } catch (e) {} await db.auth.signOut(); location.replace('index.html'); };
 
 // These pages are built in the next steps.
 const toast = document.getElementById('toast');
@@ -140,6 +144,7 @@ document.querySelectorAll('.box').forEach(b => b.onclick = () => {
   toast.textContent = b.querySelector('h2').textContent + ' is coming in the next step.';
   toast.classList.add('on'); setTimeout(() => toast.classList.remove('on'), 2200);
 });
+document.querySelectorAll('.box').forEach(b => b.onkeydown = e => { if (e.target === b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); b.click(); } });
 </script>
 </body>
 </html>
