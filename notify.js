@@ -117,7 +117,7 @@ const Notify = (() => {
     if (!dlg) build();
     current = o; const d = DEFAULTS[o.kind], r = find(o.kind, o.taskId);
     ui.title.textContent = o.kind === 'task' ? 'Reminder: ' + (o.label || 'task') : d.label;
-    ui.hint.textContent = d.hint; say('');
+    ui.hint.textContent = d.hint + ' Times use your phone\'s time zone (' + TZ + ').'; say('');
     const mode = r ? r.mode : d.mode;
     ui.rT.checked = mode === 'time'; ui.rI.checked = mode !== 'time'; ui.sync();
     ui.sel.value = String(r && r.every_hours ? r.every_hours : d.every);
@@ -140,7 +140,9 @@ const Notify = (() => {
       else res = await db.from('reminders').insert({...row, user_id: user.id, kind: o.kind, task_id: o.kind === 'task' ? o.taskId : null}).select().single();
       if (res.error) throw res.error;
       reminders = reminders.filter(x => x.id !== res.data.id).concat(res.data); paint();
-      if (wantOn && reg) reg.showNotification('Reminders are on', {body: (o.kind === 'task' ? (o.label || 'Task') : DEFAULTS[o.kind].label.replace(' reminder', '')) + ': ' + describe(res.data), icon: 'icon-192.png', badge: 'icon-192.png', tag: 'confirm'});
+      if (wantOn && reg) reg.showNotification('Reminders are on', {body: 'Just a confirmation. ' + (res.data.mode === 'time'
+        ? 'Your reminder comes daily at ' + res.data.times.join(' and ') + '.'
+        : 'Your first reminder comes in ' + res.data.every_hours + (res.data.every_hours === 1 ? ' hour.' : ' hours.')), icon: 'icon-192.png', badge: 'icon-192.png', tag: 'confirm'});
       say(wantOn ? 'Reminders are on. A confirmation is on its way.' : 'Reminders are off.', 'ok');
       setTimeout(() => dlg.open && dlg.close(), 1100);
     } catch (e) { say(explain(e), 'err'); }
