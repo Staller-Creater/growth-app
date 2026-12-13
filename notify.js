@@ -132,7 +132,7 @@ const Notify = (() => {
     if (wantOn && mode === 'time' && !times.length) return say('Choose at least one time.', 'err');
     ui.save.disabled = true; say(wantOn ? 'Turning on...' : 'Saving...');
     try {
-      let reg = null; if (wantOn) reg = await ensureSub();
+      if (wantOn) await ensureSub();
       const ex = find(o.kind, o.taskId);
       const row = {mode, every_hours: mode === 'interval' ? Number(ui.sel.value) : null, times: mode === 'time' ? times : [], tz: TZ, enabled: wantOn, last_sent_at: wantOn ? new Date().toISOString() : (ex ? ex.last_sent_at : null)};
       let res;
@@ -140,10 +140,7 @@ const Notify = (() => {
       else res = await db.from('reminders').insert({...row, user_id: user.id, kind: o.kind, task_id: o.kind === 'task' ? o.taskId : null}).select().single();
       if (res.error) throw res.error;
       reminders = reminders.filter(x => x.id !== res.data.id).concat(res.data); paint();
-      if (wantOn && reg) reg.showNotification('Reminders are on', {body: 'Just a confirmation. ' + (res.data.mode === 'time'
-        ? 'Your reminder comes daily at ' + res.data.times.join(' and ') + '.'
-        : 'Your first reminder comes in ' + res.data.every_hours + (res.data.every_hours === 1 ? ' hour.' : ' hours.')), icon: 'icon-192.png', badge: 'icon-192.png', tag: 'confirm'});
-      say(wantOn ? 'Reminders are on. A confirmation is on its way.' : 'Reminders are off.', 'ok');
+      say(wantOn ? 'Saved. Reminders: ' + describe(res.data) + '.' : 'Reminders are off.', 'ok');
       setTimeout(() => dlg.open && dlg.close(), 1100);
     } catch (e) { say(explain(e), 'err'); }
     ui.save.disabled = false;
