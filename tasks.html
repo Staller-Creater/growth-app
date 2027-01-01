@@ -89,6 +89,14 @@ dialog form{display:grid;gap:14px}
 .fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:10}
 .fx span{position:absolute;bottom:-14px;border-radius:50%;opacity:0;animation:rise var(--t) ease-out var(--d) forwards}
 @keyframes rise{0%{opacity:0;transform:translate(0,0) scale(.6)}15%{opacity:.9}100%{opacity:0;transform:translate(var(--dx),-85vh) scale(1.1)}}
+ul.list .task{flex-wrap:wrap}
+.task .ttl{min-width:0;overflow-wrap:anywhere}
+.task.pS,.task.pA,.task.pB,.task.pC{--ink:#fff;--muted:#ffffffd9;--accent:#fff;--accent-ink:#1D3B3A;--line:#ffffff66;color:#fff}
+.task.pS{background:#C62F2F}.task.pA{background:#F2C14E;--ink:#2B2100;--muted:#2B2100cc;--accent:#2B2100;--accent-ink:#fff;--line:#2B210055;color:#2B2100}
+.task.pB{background:#6F45B5}.task.pC{background:#23784A}
+.task .ttl,.task .edit{color:var(--ink)}.task.done{opacity:.65}.task.done .ttl{color:var(--muted)}
+.acts{display:flex;gap:8px;width:100%;justify-content:flex-end;flex-wrap:wrap}
+.move{border:1px solid var(--line);background:none;color:var(--ink);border-radius:99px;padding:6px 12px;font:500 .82rem Figtree;cursor:pointer}
 @media(max-width:860px){.layout{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -137,6 +145,7 @@ dialog form{display:grid;gap:14px}
       <ul class="list" id="list"></ul>
       <form class="addbox" id="addForm">
         <input type="text" id="newTitle" maxlength="200" placeholder="Add a task for this day" autocomplete="off">
+        <div id="addPri"></div>
         <div id="addRep"></div>
         <div class="row"><button class="btn" type="submit">Add task</button><span class="meta" id="addMsg" aria-live="polite"></span></div>
       </form>
@@ -157,11 +166,19 @@ dialog form{display:grid;gap:14px}
   <form id="editForm">
     <h2>Edit task</h2>
     <input type="text" id="eTitle" maxlength="200">
+    <div id="ePri"></div>
     <div id="eRep"></div>
     <p class="meta">Changes apply to every day this task appears.</p>
     <p class="meta" id="eMsg" style="color:#D2574B"></p>
     <div class="row" id="eBtns"><button class="btn" value="save">Save</button><button class="btn ghost" type="button" id="eDel">Delete</button><button class="btn ghost" value="cancel">Cancel</button></div>
     <div class="row hidden" id="delOpts"></div>
+  </form>
+</dialog>
+<dialog id="moveDlg">
+  <form method="dialog" id="moveForm" style="display:grid;gap:14px">
+    <h2>Move task</h2>
+    <input type="date" id="moveDate" required>
+    <div class="row"><button class="btn" value="move">Move</button><button class="btn ghost" value="cancel" formnovalidate>Cancel</button></div>
   </form>
 </dialog>
 <div class="toast" id="toast" role="status"></div>
@@ -193,6 +210,7 @@ let user, tasks = [], done = new Set(), months = new Set(), selected = todayKey,
 view.setDate(1);
 
 function explain(e){
+  if (e.code === 'PGRST204' || e.code === '42703') return 'Run the new SQL step in Supabase first (priority and move).';
   if (e.code === '42P01' || e.code === '42501' || e.code === 'PGRST202') return 'The task tables are not set up yet. Run the SQL step in Supabase first.';
   return e.message || 'Something went wrong.';
 }
@@ -203,6 +221,7 @@ function flash(t){ const el = $('toast'); el.textContent = t; el.classList.add('
 function onDay(t, k){
   if (t.repeat_type === 'once') return t.once_date === k;
   if (k < t.start_date || (t.ends_on && k > t.ends_on)) return false;
+  if ((t.skip_dates || []).includes(k)) return false;
   return t.repeat_type === 'daily' || t.weekdays.includes(parse(k).getDay());
 }
 const dayTasks = k => tasks.filter(t => onDay(t, k));
@@ -241,6 +260,15 @@ function repeatUI(name){
     if (api.type === 'weekdays' && !api.days.length) chips.querySelector(`input[value="${parse(selected).getDay()}"]`).checked = true; sync(); };
   return api;
 }
+const PRI = 'SABCD';
+const priOf = t => PRI.includes(t.priority) && t.priority ? t.priority : 'D';
+function priUI(name){
+  const el = h('div', {className: 'seg'}, h('span', {className: 'meta', style: 'align-self:center'}, 'Priority'));
+  [...PRI].forEach(v => el.append(h('label', {className: 'opt'}, h('input', {type: 'radio', name, value: v, checked: v === 'D'}), v)));
+  return {el, get value(){ return el.querySelector('input:checked').value; }, set(v){ el.querySelector(`input[value="${v}"]`).checked = true; }};
+}
+const addPri = priUI('addpri'), editPri = priUI('editpri');
+$('addPri').append(addPri.el); $('ePri').append(editPri.el);
 const addRep = repeatUI('addrep'), editRep = repeatUI('editrep');
 $('addRep').append(addRep.el); $('eRep').append(editRep.el);
 
@@ -280,13 +308,16 @@ function badge(t){
 }
 function renderList(){
   const L = $('list'); L.textContent = '';
-  const ts = dayTasks(selected);
+  const ts = dayTasks(selected).sort((a, b) => PRI.indexOf(priOf(a)) - PRI.indexOf(priOf(b)));
   if (!ts.length) L.append(h('p', {className: 'meta'}, 'This day is empty. Add your first task below.'));
   ts.forEach(t => {
-    const li = h('li', {className: 'task' + (isDone(t, selected) ? ' done' : '')});
+    const li = h('li', {className: 'task p' + priOf(t) + (isDone(t, selected) ? ' done' : '')});
     li.append(h('button', {className: 'check', type: 'button', 'aria-label': 'Mark done', onclick: () => toggle(t, li)}),
       h('span', {className: 'ttl'}, t.title), ...(badge(t) ? [h('span', {className: 'badge'}, badge(t))] : []),
-      Notify.bell({kind: 'task', taskId: t.id, label: t.title, compact: true}), h('button', {className: 'edit', type: 'button', 'aria-label': 'Edit task', textContent: '✎', onclick: () => openEdit(t)}));
+      h('button', {className: 'edit', type: 'button', 'aria-label': 'Edit task', textContent: '✎', onclick: () => openEdit(t)}));
+    if (!isDone(t, selected)) li.append(h('div', {className: 'acts'},
+      h('button', {className: 'move', type: 'button', textContent: selected === todayKey ? '→ Tomorrow' : '→ Next day', onclick: e => { e.target.disabled = true; moveTask(t, selected, nextDay(selected)); }}),
+      h('button', {className: 'move', type: 'button', textContent: '📅 Choose date', onclick: () => openMove(t)})));
     L.append(li);
   });
 }
@@ -325,6 +356,29 @@ async function toggle(t, li){
   if (!was && n && dn === n && k === selected) celebrate();
 }
 
+// ---------- Move a task ----------
+const nextDay = k => { const d = parse(k); d.setDate(d.getDate() + 1); return ymd(d); };
+let moving = null;
+function openMove(t){ moving = {t, from: selected}; $('moveDate').value = nextDay(selected); $('moveDlg').returnValue = ''; $('moveDlg').showModal(); }
+$('moveForm').onsubmit = e => { if (e.submitter && e.submitter.value === 'move') moveTask(moving.t, moving.from, $('moveDate').value); };
+async function moveTask(t, from, to){
+  if (!to || to === from) return;
+  await ensure([to]);
+  if (t.repeat_type === 'once'){
+    const {data, error} = await db.from('tasks').update({once_date: to}).eq('id', t.id).select().single();
+    if (error){ renderList(); return flash(explain(error)); }
+    tasks[tasks.findIndex(x => x.id === t.id)] = data;
+  } else {
+    // repeating task: skip this one day and make a one-off copy on the new date
+    const copy = await db.from('tasks').insert({user_id: user.id, title: t.title, priority: priOf(t), repeat_type: 'once', once_date: to, weekdays: []}).select().single();
+    if (copy.error){ renderList(); return flash(explain(copy.error)); }
+    const {data, error} = await db.from('tasks').update({skip_dates: [...(t.skip_dates || []), from]}).eq('id', t.id).select().single();
+    if (error){ await db.from('tasks').delete().eq('id', copy.data.id); renderList(); return flash(explain(error)); }
+    tasks[tasks.findIndex(x => x.id === t.id)] = data; tasks.push(copy.data);
+  }
+  renderAll(); flash('Moved to ' + parse(to).toLocaleDateString(undefined, {weekday: 'short', day: 'numeric', month: 'short'}));
+}
+
 // ---------- Add a task ----------
 $('addForm').onsubmit = async e => {
   e.preventDefault();
@@ -332,17 +386,17 @@ $('addForm').onsubmit = async e => {
   if (!title) return msg.textContent = 'Write the task first.';
   if (type === 'weekdays' && !days.length) return msg.textContent = 'Pick at least one day of the week.';
   msg.textContent = '';
-  const row = {user_id: user.id, title, repeat_type: type, weekdays: type === 'weekdays' ? days : []};
+  const row = {user_id: user.id, title, priority: addPri.value, repeat_type: type, weekdays: type === 'weekdays' ? days : []};
   if (type === 'once') row.once_date = selected; else row.start_date = selected;
   const {data, error} = await db.from('tasks').insert(row).select().single();
   if (error) return msg.textContent = explain(error);
-  tasks.push(data); $('newTitle').value = ''; addRep.set('once', []); renderAll(); $('newTitle').focus();
+  tasks.push(data); $('newTitle').value = ''; addRep.set('once', []); addPri.set('D'); renderAll(); $('newTitle').focus();
   if (!onDay(data, selected)) flash('Added. It will show on the days you chose.');
 };
 
 // ---------- Edit / delete ----------
 function openEdit(t){
-  editing = t; $('eTitle').value = t.title; editRep.set(t.repeat_type, t.weekdays);
+  editing = t; $('eTitle').value = t.title; editRep.set(t.repeat_type, t.weekdays); editPri.set(priOf(t));
   $('eMsg').textContent = ''; $('delOpts').classList.add('hidden'); $('eBtns').classList.remove('hidden'); $('dlg').showModal();
 }
 function prune(id, except){ [...done].forEach(s => { if (s.startsWith(id + '|') && s.slice(-10) !== except) done.delete(s); }); }
@@ -352,7 +406,7 @@ $('editForm').onsubmit = async e => {
   const t = editing, title = $('eTitle').value.trim(), type = editRep.type, days = editRep.days;
   if (!title) return $('eMsg').textContent = 'The task needs a name.';
   if (type === 'weekdays' && !days.length) return $('eMsg').textContent = 'Pick at least one day of the week.';
-  const wasRepeat = t.repeat_type !== 'once', patch = {title, repeat_type: type, weekdays: type === 'weekdays' ? days : []};
+  const wasRepeat = t.repeat_type !== 'once', patch = {title, priority: editPri.value, repeat_type: type, weekdays: type === 'weekdays' ? days : []};
   if (type === 'once'){ patch.once_date = wasRepeat ? selected : t.once_date; patch.start_date = null; patch.ends_on = null; }
   else { patch.once_date = null; patch.start_date = wasRepeat ? t.start_date : selected; patch.ends_on = wasRepeat ? t.ends_on : null; }
   if (type === 'once' && wasRepeat){

@@ -87,3 +87,20 @@ main > *:nth-child(2) { animation-delay: .07s; } main > *:nth-child(3) { animati
   .sky-body, .star, .cloud, .brand::before { animation: none !important; }
   main > *, .hero > *, .grid > .box { animation: none !important; }
 }
+
+/* ---------- Fit small phones ---------- */
+html, body { overflow-x: hidden; overflow-x: clip; max-width: 100%; }
+main, main * { min-width: 0; }
+img, input, textarea, select { max-width: 100%; }
+.top, .top .right { flex-wrap: wrap; gap: 10px; }
+@media (max-width: 860px) {
+  .layout, main .layout[style] { grid-template-columns: minmax(0, 1fr) !important; }
+  .badge { white-space: normal; }
+}
+@media (max-width: 420px) {
+  .top { padding: 14px; }
+  main { padding-left: 12px; padding-right: 12px; }
+  .card { padding: 16px; }
+  .week { gap: 3px; }
+  .tab { padding-left: 14px; padding-right: 14px; }
+}
