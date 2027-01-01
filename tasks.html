@@ -91,10 +91,16 @@ dialog form{display:grid;gap:14px}
 @keyframes rise{0%{opacity:0;transform:translate(0,0) scale(.6)}15%{opacity:.9}100%{opacity:0;transform:translate(var(--dx),-85vh) scale(1.1)}}
 ul.list .task{flex-wrap:wrap}
 .task .ttl{min-width:0;overflow-wrap:anywhere}
-.task.pS,.task.pA,.task.pB,.task.pC{--ink:#fff;--muted:#ffffffd9;--accent:#fff;--accent-ink:#1D3B3A;--line:#ffffff66;color:#fff}
-.task.pS{background:#C62F2F}.task.pA{background:#F2C14E;--ink:#2B2100;--muted:#2B2100cc;--accent:#2B2100;--accent-ink:#fff;--line:#2B210055;color:#2B2100}
-.task.pB{background:#6F45B5}.task.pC{background:#23784A}
-.task .ttl,.task .edit{color:var(--ink)}.task.done{opacity:.65}.task.done .ttl{color:var(--muted)}
+.task.pS{--p:#D9685F}.task.pA{--p:#D99A32}.task.pB{--p:#8E78C4}.task.pC{--p:#4E9E78}
+[data-theme="dark"] .task.pS{--p:#F0928A}[data-theme="dark"] .task.pA{--p:#EBC06A}[data-theme="dark"] .task.pB{--p:#B7A3EA}[data-theme="dark"] .task.pC{--p:#7FCBA4}
+.task:is(.pS,.pA,.pB,.pC){background:linear-gradient(100deg,color-mix(in srgb,var(--p) 20%,var(--bg)),color-mix(in srgb,var(--p) 7%,var(--bg)) 75%);border-color:color-mix(in srgb,var(--p) 38%,transparent);box-shadow:inset 4px 0 0 var(--p),0 8px 20px -16px var(--p)}
+.task:is(.pS,.pA,.pB,.pC) .check{border-color:var(--p)}
+.task.done:is(.pS,.pA,.pB,.pC) .check{background:var(--p)}
+.pri{flex:none;width:26px;height:26px;border-radius:9px;display:grid;place-items:center;font:700 .85rem Fraunces,serif;color:color-mix(in srgb,var(--p) 65%,var(--ink));background:color-mix(in srgb,var(--p) 22%,transparent)}
+.task.done{opacity:.65}
+.opt:is([data-p=S]){--p:#D9685F}.opt[data-p=A]{--p:#D99A32}.opt[data-p=B]{--p:#8E78C4}.opt[data-p=C]{--p:#4E9E78}.opt[data-p=D]{--p:var(--accent)}
+.opt[data-p]::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--p);margin-right:6px}
+.opt[data-p]:has(input:checked){border-color:var(--p);background:color-mix(in srgb,var(--p) 18%,transparent)}
 .acts{display:flex;gap:8px;width:100%;justify-content:flex-end;flex-wrap:wrap}
 .move{border:1px solid var(--line);background:none;color:var(--ink);border-radius:99px;padding:6px 12px;font:500 .82rem Figtree;cursor:pointer}
 @media(max-width:860px){.layout{grid-template-columns:1fr}}
@@ -264,7 +270,7 @@ const PRI = 'SABCD';
 const priOf = t => PRI.includes(t.priority) && t.priority ? t.priority : 'D';
 function priUI(name){
   const el = h('div', {className: 'seg'}, h('span', {className: 'meta', style: 'align-self:center'}, 'Priority'));
-  [...PRI].forEach(v => el.append(h('label', {className: 'opt'}, h('input', {type: 'radio', name, value: v, checked: v === 'D'}), v)));
+  [...PRI].forEach(v => { const l = h('label', {className: 'opt'}, h('input', {type: 'radio', name, value: v, checked: v === 'D'}), v); l.dataset.p = v; el.append(l); });
   return {el, get value(){ return el.querySelector('input:checked').value; }, set(v){ el.querySelector(`input[value="${v}"]`).checked = true; }};
 }
 const addPri = priUI('addpri'), editPri = priUI('editpri');
@@ -313,7 +319,7 @@ function renderList(){
   ts.forEach(t => {
     const li = h('li', {className: 'task p' + priOf(t) + (isDone(t, selected) ? ' done' : '')});
     li.append(h('button', {className: 'check', type: 'button', 'aria-label': 'Mark done', onclick: () => toggle(t, li)}),
-      h('span', {className: 'ttl'}, t.title), ...(badge(t) ? [h('span', {className: 'badge'}, badge(t))] : []),
+      h('span', {className: 'ttl'}, t.title), ...(priOf(t) !== 'D' ? [h('span', {className: 'pri', title: 'Priority ' + priOf(t)}, priOf(t))] : []), ...(badge(t) ? [h('span', {className: 'badge'}, badge(t))] : []),
       h('button', {className: 'edit', type: 'button', 'aria-label': 'Edit task', textContent: '✎', onclick: () => openEdit(t)}));
     if (!isDone(t, selected)) li.append(h('div', {className: 'acts'},
       h('button', {className: 'move', type: 'button', textContent: selected === todayKey ? '→ Tomorrow' : '→ Next day', onclick: e => { e.target.disabled = true; moveTask(t, selected, nextDay(selected)); }}),
